@@ -82,6 +82,10 @@ class EnvConfig {
   static bool get isLearningModeEnabled =>
       _parseBool(dotenv.env['FEATURE_LEARNING_MODE'] ?? 'true');
 
+  /// 🔴 Mock API mode - bypasses all real API calls
+  /// Set MOCK_API=false in .env when backend is ready
+  static bool get isMockApi => _parseBool(dotenv.env['MOCK_API'] ?? 'true');
+
   // ==========================================================================
   // Debug & Logging
   // ==========================================================================
@@ -150,6 +154,7 @@ class EnvConfig {
     print('  - Architecture Gen: $isArchitectureGenEnabled');
     print('  - GitHub Integration: $isGithubIntegrationEnabled');
     print('  - Learning Mode: $isLearningModeEnabled');
+    print('  - Mock API: $isMockApi');
     print('=' * 60);
   }
 }

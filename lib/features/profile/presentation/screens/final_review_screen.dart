@@ -1,14 +1,14 @@
 import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/constants/app_enum_extensions.dart';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/features/auth/data/models/profile_request_model.dart';
 import 'package:archflow/features/auth/presentation/providers/onboarding_notifier.dart';
 import 'package:archflow/features/auth/presentation/providers/profile_provider.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:archflow/features/profile/presentation/screens/onboarding_flow.dart';
 import 'package:archflow/shared/widgets/step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class FinalReviewScreen extends ConsumerStatefulWidget {
@@ -58,13 +58,9 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        // ✅ Fixed - uses theme
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          // ✅ Fixed - uses theme
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -84,7 +80,6 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 bottom: BorderSide(color: Theme.of(context).dividerColor),
               ),
             ),
-
             child: Row(
               children: [
                 Container(
@@ -157,7 +152,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
             width: 6,
             height: 6,
             margin: const EdgeInsets.only(top: 6, right: 10),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.brandGreen,
               shape: BoxShape.circle,
             ),
@@ -187,7 +182,6 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
   Future<void> _submitProfile() async {
     final s = ref.read(onboardingProvider);
 
-    // Build profile request from onboarding state
     final profile = ProfileRequestModel(
       education: s.educationLevel?.backendValue ?? 'UNDERGRADUATE',
       background: s.csBackground?.backendValue ?? 'CS_IT',
@@ -219,17 +213,12 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
           : 'DSA_BASICS',
     );
 
-    // Submit profile
     final success = await ref
         .read(profileProvider.notifier)
         .submitProfile(profile);
 
     if (success && mounted) {
-      // Navigate to dashboard on success
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
-        (_) => false,
-      );
+      context.go(AppRoutes.integrations);
     }
   }
 
@@ -238,15 +227,12 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
     final s = ref.watch(onboardingProvider);
     final profileState = ref.watch(profileProvider);
 
-    // Calculate difficulty based on skills
     final difficulty = s.skills.length >= 4
         ? 'Advanced Path'
         : 'Intermediate Path';
 
     return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
+      onWillPop: () async => false,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
@@ -266,7 +252,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
               const StepHeader(currentStep: 8, title: 'Final Review'),
               const SizedBox(height: 24),
 
-              // Error message
+              // Error banner
               if (profileState.error != null) ...[
                 Container(
                   width: double.infinity,
@@ -279,7 +265,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, color: Colors.red),
+                      const Icon(Icons.error_outline, color: Colors.red),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -293,15 +279,15 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                       IconButton(
                         icon: const Icon(Icons.close, size: 20),
                         color: Colors.red,
-                        onPressed: () {
-                          ref.read(profileProvider.notifier).clearError();
-                        },
+                        onPressed: () =>
+                            ref.read(profileProvider.notifier).clearError(),
                       ),
                     ],
                   ),
                 ),
               ],
 
+              // Hero goal card
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -378,11 +364,15 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
 
               const SizedBox(height: 32),
 
-              /// 🧬 SKILL DNA
+              // Skills DNA
               if (s.skills.isNotEmpty) ...[
                 Row(
                   children: [
-                    Icon(Icons.code, color: AppColors.brandGreen, size: 20),
+                    const Icon(
+                      Icons.code,
+                      color: AppColors.brandGreen,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Your Skills',
@@ -408,7 +398,6 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                           : skill.level == ProficiencyLevel.intermediate
                           ? 0.66
                           : 1.0;
-
                       return Container(
                         width: 180,
                         padding: const EdgeInsets.all(16),
@@ -467,7 +456,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 const SizedBox(height: 32),
               ],
 
-              /// 🎓 Education Background (Step 1)
+              /// 🎓 Education Background (Step 0)
               _infoCard(
                 icon: Icons.school_outlined,
                 title: 'Education Background',
@@ -475,9 +464,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ref
                       .read(onboardingProvider.notifier)
                       .goToStep(0, editMode: true);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                  );
+                  // ✅ GoRouter: replace with profile flow
+                  context.go(AppRoutes.profile);
                 },
                 children: [
                   _infoRow(
@@ -490,7 +478,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 ],
               ),
 
-              /// 💻 Skills & Proficiency (Step 2)
+              /// 💻 Skills & Proficiency (Step 1)
               if (s.skills.isNotEmpty)
                 _infoCard(
                   icon: Icons.code_outlined,
@@ -499,9 +487,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                     ref
                         .read(onboardingProvider.notifier)
                         .goToStep(1, editMode: true);
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                    );
+                    // ✅ GoRouter
+                    context.go(AppRoutes.profile);
                   },
                   children: s.skills.map((skill) {
                     return _infoRow(
@@ -511,7 +498,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   }).toList(),
                 ),
 
-              /// 🎯 Primary Goal & Timeline (Step 3)
+              /// 🎯 Primary Goal & Timeline (Step 2)
               _infoCard(
                 icon: Icons.flag_outlined,
                 title: 'Primary Goal & Timeline',
@@ -519,9 +506,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ref
                       .read(onboardingProvider.notifier)
                       .goToStep(2, editMode: true);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.profile);
                 },
                 children: [
                   _infoRow('Primary Goal', s.primaryGoal?.displayName ?? '—'),
@@ -529,7 +515,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 ],
               ),
 
-              /// 💻 Tech Stack Knowledge (Step 4)
+              /// 💻 Tech Stack Knowledge (Step 3)
               if (s.techStack.isNotEmpty)
                 _infoCard(
                   icon: Icons.computer_outlined,
@@ -538,9 +524,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                     ref
                         .read(onboardingProvider.notifier)
                         .goToStep(3, editMode: true);
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                    );
+                    // ✅ GoRouter
+                    context.go(AppRoutes.profile);
                   },
                   children: [
                     _infoRow('Frontend', s.techStack[0]),
@@ -555,7 +540,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ],
                 ),
 
-              /// 🏗 Architecture Knowledge (Step 5)
+              /// 🏗 Architecture Knowledge (Step 4)
               _infoCard(
                 icon: Icons.architecture_outlined,
                 title: 'Architecture Knowledge',
@@ -563,9 +548,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ref
                       .read(onboardingProvider.notifier)
                       .goToStep(4, editMode: true);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.profile);
                 },
                 children: [
                   _infoRow(
@@ -577,7 +561,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 ],
               ),
 
-              /// 🗄 Database Experience (Step 6)
+              /// 🗄 Database Experience (Step 5)
               _infoCard(
                 icon: Icons.storage_outlined,
                 title: 'Database Experience',
@@ -585,9 +569,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ref
                       .read(onboardingProvider.notifier)
                       .goToStep(5, editMode: true);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.profile);
                 },
                 children: [
                   _infoRow('Database Type', s.databaseType?.displayName ?? '—'),
@@ -600,7 +583,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                 ],
               ),
 
-              /// 🐞 Coding Practice (Step 7)
+              /// 🐞 Coding Practice (Step 6)
               _infoCard(
                 icon: Icons.bug_report_outlined,
                 title: 'Coding Practice',
@@ -608,9 +591,8 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
                   ref
                       .read(onboardingProvider.notifier)
                       .goToStep(6, editMode: true);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.profile);
                 },
                 children: [
                   _infoRow(
@@ -628,7 +610,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
 
               const SizedBox(height: 24),
 
-              /// ✅ CONFIRMATION
+              // Confirmation checkbox
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -657,7 +639,7 @@ class _FinalReviewScreenState extends ConsumerState<FinalReviewScreen> {
 
               const SizedBox(height: 24),
 
-              /// 🚀 START BUTTON
+              // Submit button
               SizedBox(
                 width: double.infinity,
                 height: 56,

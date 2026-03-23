@@ -1,7 +1,9 @@
 // lib/screens/common/under_development_screen.dart
 
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math' as math;
 
@@ -47,20 +49,30 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      // ✅ Removed backgroundColor - uses theme
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       appBar: AppBar(
-        // ✅ Removed elevation & backgroundColor - uses theme
+        elevation: 0,
+        backgroundColor: isDark
+            ? AppColors.darkBackground
+            : AppColors.lightBackground,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new),
-          // ✅ Removed color - uses theme iconTheme
-          onPressed: () => Navigator.pop(context),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: isDark ? AppColors.darkIcon : AppColors.lightIcon,
+          ),
+          onPressed: () => context.pop(),
         ),
         title: Text(
           'Under Development',
           style: GoogleFonts.lato(
-            // ✅ Fixed - uses theme
-            color: Theme.of(context).appBarTheme.titleTextStyle?.color,
+            color: isDark
+                ? AppColors.darkTextPrimary
+                : AppColors.lightTextPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -121,8 +133,9 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
                 style: GoogleFonts.lato(
                   fontSize: 32,
                   fontWeight: FontWeight.w900,
-                  // ✅ Fixed - uses theme
-                  color: Theme.of(context).colorScheme.onBackground,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.lightTextPrimary,
                   letterSpacing: 0.5,
                 ),
                 textAlign: TextAlign.center,
@@ -162,8 +175,9 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
                 style: GoogleFonts.lato(
                   fontSize: 16,
                   height: 1.6,
-                  // ✅ Fixed - uses theme
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -175,12 +189,14 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
                 icon: Icons.rocket_launch_outlined,
                 title: 'Coming Soon',
                 description: 'Expected in next update',
+                isDark: isDark,
               ),
               const SizedBox(height: 12),
               _InfoCard(
                 icon: Icons.notifications_outlined,
                 title: 'Stay Updated',
                 description: 'We\'ll notify you when ready',
+                isDark: isDark,
               ),
 
               const Spacer(),
@@ -190,7 +206,7 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () => context.pop(),
                       icon: const Icon(Icons.arrow_back, size: 20),
                       label: Text(
                         'Go Back',
@@ -199,26 +215,21 @@ class _UnderDevelopmentScreenState extends State<UnderDevelopmentScreen>
                           fontSize: 15,
                         ),
                       ),
-                      // ✅ Removed style - uses theme
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(
-                          context,
-                        ).popUntil((route) => route.isFirst);
-                      },
-                      icon: const Icon(Icons.home_outlined, size: 20),
-                      label: Text(
-                        'Home',
-                        style: GoogleFonts.lato(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
+                        side: BorderSide(
+                          color: isDark
+                              ? AppColors.darkDivider
+                              : AppColors.lightDivider,
+                          width: 1.5,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      // ✅ Removed style - uses theme
                     ),
                   ),
                 ],
@@ -237,11 +248,13 @@ class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String description;
+  final bool isDark;
 
   const _InfoCard({
     required this.icon,
     required this.title,
     required this.description,
+    required this.isDark,
   });
 
   @override
@@ -249,12 +262,14 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        // ✅ Fixed - uses theme
-        color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+        color: isDark
+            ? AppColors.darkSurface.withOpacity(0.5)
+            : AppColors.lightSurface.withOpacity(0.5),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          // ✅ Fixed - uses theme
-          color: Theme.of(context).dividerColor.withOpacity(0.3),
+          color: isDark
+              ? AppColors.darkDivider.withOpacity(0.3)
+              : AppColors.lightDivider.withOpacity(0.3),
         ),
       ),
       child: Row(
@@ -277,8 +292,9 @@ class _InfoCard extends StatelessWidget {
                   style: GoogleFonts.lato(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    // ✅ Fixed - uses theme
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.lightTextPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -286,8 +302,9 @@ class _InfoCard extends StatelessWidget {
                   description,
                   style: GoogleFonts.lato(
                     fontSize: 13,
-                    // ✅ Fixed - uses theme
-                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
                   ),
                 ),
               ],

@@ -1,14 +1,13 @@
 import 'package:archflow/core/constants/app_enum_extensions.dart';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/features/chat/presentation/providers/chat_provider.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:archflow/features/integrations/presentation/screens/github_integration_screen.dart';
 import 'package:archflow/features/project/presentation/providers/project_onboarding_notifier.dart';
 import 'package:archflow/features/project/presentation/providers/project_provider.dart';
-import 'package:archflow/features/project/presentation/screens/project_onboarding_flow_screen.dart';
 import 'package:archflow/shared/widgets/step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProjectReviewScreen extends ConsumerStatefulWidget {
@@ -50,7 +49,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
     );
   }
 
-  // ✅ Removed isDark param
   Widget _infoCard({
     required IconData icon,
     required String title,
@@ -60,13 +58,9 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        // ✅ Fixed - uses theme
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          // ✅ Fixed - uses theme
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -78,15 +72,11 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(
-                  // ✅ Fixed - uses theme
-                  color: Theme.of(context).dividerColor,
-                ),
+                bottom: BorderSide(color: Theme.of(context).dividerColor),
               ),
             ),
             child: Row(
@@ -105,7 +95,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                   style: GoogleFonts.lato(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    // ✅ Fixed - uses theme
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -118,11 +107,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                       padding: const EdgeInsets.all(8),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.edit_outlined,
-                            size: 16,
-                            color: AppColors.brandGreen,
-                          ),
+                          Icon(Icons.edit_outlined,
+                              size: 16, color: AppColors.brandGreen),
                           const SizedBox(width: 4),
                           Text(
                             'Edit',
@@ -139,7 +125,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
               ],
             ),
           ),
-          // Content
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -152,7 +137,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
     );
   }
 
-  // ✅ Removed isDark param
   Widget _infoRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -173,7 +157,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
               text: TextSpan(
                 style: GoogleFonts.lato(
                   fontSize: 14,
-                  // ✅ Fixed - uses theme
                   color: Theme.of(context).textTheme.bodyMedium?.color,
                 ),
                 children: [
@@ -192,9 +175,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
   }
 
   Future<void> _submit() async {
-    final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
-
     final onboarding = ref.read(projectOnboardingProvider);
     final notifier = ref.read(projectProvider.notifier);
 
@@ -203,25 +184,20 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
       summary: onboarding.description,
       category: onboarding.category!.displayName,
     );
-
     notifier.updateTargetUsers(
       primaryUserType: onboarding.primaryUserType,
       userScale: onboarding.userScale,
       userRoles: onboarding.userRoles,
     );
-
     notifier.updateFeatures(onboarding.features);
-
     notifier.updateProblem(
       problemStatement: onboarding.problemStatement,
-      currentSolution: onboarding.targetAudience.isEmpty
-          ? null
-          : onboarding.targetAudience,
+      currentSolution:
+          onboarding.targetAudience.isEmpty ? null : onboarding.targetAudience,
       whyInsufficient: onboarding.proposedSolution.isEmpty
           ? null
           : onboarding.proposedSolution,
     );
-
     notifier.updateTechnicalDetails(
       platforms: onboarding.platforms,
       supportedDevices: onboarding.supportedDevices,
@@ -233,7 +209,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
     );
 
     final success = await notifier.createProject();
-
     if (!mounted) return;
 
     if (success) {
@@ -250,24 +225,19 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
           ),
           backgroundColor: AppColors.brandGreen,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           margin: const EdgeInsets.all(16),
         ),
       );
 
       ref.read(projectOnboardingProvider.notifier).reset();
-
       if (!mounted) return;
 
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const GitHubIntegrationScreen()),
-        (_) => false,
-      );
+      // ✅ GoRouter: replace entire stack with integrations screen
+      context.go(AppRoutes.integrations);
     } else {
       final error = ref.read(projectProvider).error;
-
       scaffoldMessenger.showSnackBar(
         SnackBar(
           content: Row(
@@ -279,9 +249,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
           ),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           margin: const EdgeInsets.all(16),
         ),
       );
@@ -295,27 +264,21 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
 
     return WillPopScope(
       onWillPop: () async {
-        final navigator = Navigator.of(context);
-
         final shouldDiscard = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            // ✅ Removed backgroundColor - uses theme
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
+                borderRadius: BorderRadius.circular(20)),
             title: Text(
               'Discard Project?',
               style: GoogleFonts.lato(
                 fontWeight: FontWeight.bold,
-                // ✅ Fixed - uses theme
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             content: Text(
               'Are you sure you want to go back? Your project creation progress will be lost.',
               style: GoogleFonts.lato(
-                // ✅ Fixed - uses theme
                 color: Theme.of(context).textTheme.bodyMedium?.color,
               ),
             ),
@@ -325,7 +288,6 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                 child: Text(
                   'Cancel',
                   style: GoogleFonts.lato(
-                    // ✅ Fixed - uses theme
                     color: Theme.of(context).textTheme.bodyMedium?.color,
                     fontWeight: FontWeight.w600,
                   ),
@@ -350,27 +312,20 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
         if (shouldDiscard == true) {
           ref.read(chatProvider.notifier).clearChat();
           ref.read(projectOnboardingProvider.notifier).reset();
-
           if (!mounted) return false;
-
-          navigator.pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const DashboardScreen()),
-            (_) => false,
-          );
+          // ✅ GoRouter: discard → replace stack with dashboard
+          context.go(AppRoutes.dashboard);
         }
 
         return false;
       },
       child: Scaffold(
-        // ✅ Removed backgroundColor - uses theme
         appBar: AppBar(
-          // ✅ Removed backgroundColor & elevation - uses theme
           automaticallyImplyLeading: false,
           title: Text(
             'Review & Create',
             style: GoogleFonts.lato(
               fontWeight: FontWeight.bold,
-              // ✅ Fixed - uses theme
               color: Theme.of(context).appBarTheme.titleTextStyle?.color,
             ),
           ),
@@ -387,7 +342,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
               ),
               const SizedBox(height: 24),
 
-              /// 🎯 HERO CARD
+              // Hero card
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -419,11 +374,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                             color: Colors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
-                            Icons.rocket_launch_outlined,
-                            color: Colors.white,
-                            size: 24,
-                          ),
+                          child: const Icon(Icons.rocket_launch_outlined,
+                              color: Colors.white, size: 24),
                         ),
                         const SizedBox(width: 12),
                         Text(
@@ -438,7 +390,9 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      s.projectName.isEmpty ? 'Untitled Project' : s.projectName,
+                      s.projectName.isEmpty
+                          ? 'Untitled Project'
+                          : s.projectName,
                       style: GoogleFonts.lato(
                         color: Colors.white,
                         fontSize: 24,
@@ -451,20 +405,14 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _pill(
-                          s.category?.displayName ?? 'No Category',
-                          icon: Icons.category_outlined,
-                        ),
+                        _pill(s.category?.displayName ?? 'No Category',
+                            icon: Icons.category_outlined),
                         if (s.features.isNotEmpty)
-                          _pill(
-                            '${s.features.length} Features',
-                            icon: Icons.fact_check_outlined,
-                          ),
+                          _pill('${s.features.length} Features',
+                              icon: Icons.fact_check_outlined),
                         if (s.platforms.isNotEmpty)
-                          _pill(
-                            '${s.platforms.length} Platforms',
-                            icon: Icons.devices_outlined,
-                          ),
+                          _pill('${s.platforms.length} Platforms',
+                              icon: Icons.devices_outlined),
                       ],
                     ),
                   ],
@@ -475,22 +423,18 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
 
               /// 📝 PROJECT BASICS
               _infoCard(
-                // ✅ Removed isDark param from all _infoCard calls
                 icon: Icons.edit_document,
                 title: 'Project Basics',
                 onEdit: () {
                   ref.read(projectOnboardingProvider.notifier).goToStep(0);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => const ProjectOnboardingFlow(),
-                    ),
-                  );
+                  // ✅ GoRouter: go to project flow (IndexedStack handles step)
+                  context.go(AppRoutes.project);
                 },
                 children: [
-                  // ✅ Removed isDark param from all _infoRow calls
                   _infoRow('Project Name',
                       s.projectName.isEmpty ? 'Not Set' : s.projectName),
-                  _infoRow('Category', s.category?.displayName ?? 'Not Set'),
+                  _infoRow(
+                      'Category', s.category?.displayName ?? 'Not Set'),
                   _infoRow('Description',
                       s.description.isEmpty ? 'Not Provided' : s.description),
                 ],
@@ -502,18 +446,17 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                 title: 'Target Users',
                 onEdit: () {
                   ref.read(projectOnboardingProvider.notifier).goToStep(1);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => const ProjectOnboardingFlow(),
-                    ),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.project);
                 },
                 children: [
                   _infoRow('Primary User Type',
                       s.primaryUserType?.displayName ?? 'Not Set'),
-                  _infoRow('User Scale', s.userScale?.displayName ?? 'Not Set'),
+                  _infoRow(
+                      'User Scale', s.userScale?.displayName ?? 'Not Set'),
                   if (s.userRoles.isNotEmpty)
-                    _infoRow('User Roles', '${s.userRoles.length} roles defined'),
+                    _infoRow(
+                        'User Roles', '${s.userRoles.length} roles defined'),
                 ],
               ),
 
@@ -524,11 +467,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                   title: 'Initial Features',
                   onEdit: () {
                     ref.read(projectOnboardingProvider.notifier).goToStep(2);
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (_) => const ProjectOnboardingFlow(),
-                      ),
-                    );
+                    // ✅ GoRouter
+                    context.go(AppRoutes.project);
                   },
                   children: s.features.take(5).map((feature) {
                     return _infoRow(
@@ -544,15 +484,15 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                 title: 'Problem Statement',
                 onEdit: () {
                   ref.read(projectOnboardingProvider.notifier).goToStep(3);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => const ProjectOnboardingFlow(),
-                    ),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.project);
                 },
                 children: [
-                  _infoRow('Problem',
-                      s.problemStatement.isEmpty ? 'Not Provided' : s.problemStatement),
+                  _infoRow(
+                      'Problem',
+                      s.problemStatement.isEmpty
+                          ? 'Not Provided'
+                          : s.problemStatement),
                   if (s.targetAudience.isNotEmpty)
                     _infoRow('Target Audience', s.targetAudience),
                   if (s.proposedSolution.isNotEmpty)
@@ -566,11 +506,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                 title: 'Technical Details',
                 onEdit: () {
                   ref.read(projectOnboardingProvider.notifier).goToStep(4);
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => const ProjectOnboardingFlow(),
-                    ),
-                  );
+                  // ✅ GoRouter
+                  context.go(AppRoutes.project);
                 },
                 children: [
                   if (s.platforms.isNotEmpty)
@@ -584,7 +521,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                   if (s.expectedTraffic != null)
                     _infoRow('Expected Traffic', s.expectedTraffic!),
                   if (s.dataSensitivity.isNotEmpty)
-                    _infoRow('Data Sensitivity', s.dataSensitivity.join(', ')),
+                    _infoRow(
+                        'Data Sensitivity', s.dataSensitivity.join(', ')),
                   if (s.complianceNeeds.isNotEmpty)
                     _infoRow('Compliance', s.complianceNeeds.join(', ')),
                 ],
@@ -592,19 +530,19 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
 
               const SizedBox(height: 24),
 
-              /// ✅ CONFIRMATION
+              // Confirmation checkbox
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.brandGreen.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.brandGreen.withOpacity(0.3),
-                  ),
+                      color: AppColors.brandGreen.withOpacity(0.3)),
                 ),
                 child: CheckboxListTile(
                   value: _confirmed,
-                  onChanged: (v) => setState(() => _confirmed = v ?? false),
+                  onChanged: (v) =>
+                      setState(() => _confirmed = v ?? false),
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     'I confirm that all the information provided is accurate',
@@ -621,7 +559,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
 
               const SizedBox(height: 24),
 
-              /// 🚀 CREATE PROJECT BUTTON
+              // Create Project button
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -633,8 +571,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                     elevation: _confirmed && !isLoading ? 4 : 0,
                     shadowColor: AppColors.brandGreen.withOpacity(0.5),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                        borderRadius: BorderRadius.circular(16)),
                   ),
                   child: isLoading
                       ? const SizedBox(

@@ -1,16 +1,15 @@
 // ignore_for_file: avoid_print
-
 import 'package:archflow/core/constants/app_enum_extensions.dart';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
 import 'package:archflow/features/chat/presentation/providers/chat_provider.dart';
-import 'package:archflow/features/chat/presentation/screens/ai_chat_screen.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:archflow/features/project/presentation/providers/project_onboarding_notifier.dart';
 import 'package:archflow/features/project/presentation/providers/project_provider.dart';
 import 'package:archflow/shared/widgets/step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProjectReviewScreen extends ConsumerStatefulWidget {
@@ -323,10 +322,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
 
       ref.read(projectOnboardingProvider.notifier).reset();
 
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AIChatScreen()),
-        (_) => false,
-      );
+      context.go(AppRoutes.chat);
     } else {
       final error = ref.read(projectProvider).error;
       AppSnackBar.show(
@@ -351,10 +347,7 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
           ref.read(chatProvider.notifier).clearChat();
           ref.read(projectOnboardingProvider.notifier).reset();
 
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const DashboardScreen()),
-            (_) => false,
-          );
+          context.go(AppRoutes.dashboard);
         }
 
         return false;
@@ -373,10 +366,8 @@ class _ProjectReviewScreenState extends ConsumerState<ProjectReviewScreen> {
                 ref.read(chatProvider.notifier).clearChat();
                 ref.read(projectOnboardingProvider.notifier).reset();
 
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const DashboardScreen()),
-                  (_) => false,
-                );
+                // ✅ Correct - use GoRouter
+                context.go(AppRoutes.dashboard);
               }
             },
           ),

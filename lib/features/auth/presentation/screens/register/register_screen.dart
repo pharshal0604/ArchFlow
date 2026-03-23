@@ -1,18 +1,18 @@
+// ignore_for_file: avoid_print
+
 import 'package:archflow/core/constants/app_enums.dart';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
 import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
-import 'package:archflow/features/auth/presentation/screens/login/login_screen.dart';
-import 'package:archflow/features/auth/presentation/screens/register/check_email_screen.dart';
 import 'package:archflow/features/auth/presentation/widgets/terms_checkbox.dart';
-import 'package:archflow/features/legal/terms_and_conditions_screen.dart';
 import 'package:archflow/shared/widgets/app_input_decoration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// ✅ CHANGED: ConsumerStatefulWidget
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -20,13 +20,12 @@ class RegisterScreen extends ConsumerStatefulWidget {
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-// ✅ CHANGED: ConsumerState
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
   String _fullName = '';
   String _email = '';
-  String _password = ''; // ✅ ADD
+  String _password = '';
 
   UserRole? _selectedRole;
 
@@ -42,7 +41,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   void _updatePasswordChecks(String value) {
     setState(() {
-      _password = value; // ✅ ADD
+      _password = value;
       _hasUppercase = RegExp(r'[A-Z]').hasMatch(value);
       _hasLowercase = RegExp(r'[a-z]').hasMatch(value);
       _hasNumber = RegExp(r'[0-9]').hasMatch(value);
@@ -52,12 +51,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password is required';
-    }
-    if (value.length < 8) {
-      return 'Minimum 8 characters required';
-    }
+    if (value == null || value.isEmpty) return 'Password is required';
+    if (value.length < 8) return 'Minimum 8 characters required';
     if (!_hasUppercase) return 'Add at least one uppercase letter';
     if (!_hasLowercase) return 'Add at least one lowercase letter';
     if (!_hasNumber) return 'Add at least one number';
@@ -65,7 +60,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return null;
   }
 
-  // ✅ COMPLETELY NEW _submit METHOD
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
 
@@ -100,7 +94,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       print('   Role: $_selectedRole');
     }
 
-    // ✅ CALL REAL API
     final success = await ref
         .read(authProvider.notifier)
         .register(
@@ -113,10 +106,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               : 'JUNIOR_DEVELOPER',
         );
 
-    if (kDebugMode) {
-      print('✅ Registration result: $success');
-    }
-
+    if (kDebugMode) print('✅ Registration result: $success');
     if (!mounted) return;
 
     if (success) {
@@ -126,18 +116,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         iconColor: AppColors.brandGreen,
         message: 'Account created successfully!',
       );
-
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => CheckEmailScreen(email: _email),
-        ),
-      );
+      // ✅ GoRouter
+      context.push(AppRoutes.checkEmailPath(_email));
     } else {
       final error = ref.read(authProvider).error;
-      if (kDebugMode) {
-        print('❌ Registration error: $error');
-      }
-
+      if (kDebugMode) print('❌ Registration error: $error');
       AppSnackBar.show(
         context,
         icon: Icons.error_outline,
@@ -149,9 +132,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(
-      authProvider.select((s) => s.isLoading),
-    ); // ✅ ADD
+    final isLoading = ref.watch(authProvider.select((s) => s.isLoading));
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -304,11 +285,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         onChanged: (v) =>
                             setState(() => _agreeToTerms = v ?? false),
                         onTapTerms: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const TermsAndConditionsScreen(),
-                            ),
-                          );
+                          context.push(AppRoutes.legal);
                         },
                       ),
 
@@ -318,12 +295,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         width: double.infinity,
                         height: 52,
                         child: ElevatedButton(
-                          onPressed: isLoading ? null : _submit, // ✅ CHANGED
+                          onPressed: isLoading ? null : _submit,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandGreen,
                           ),
-                          child:
-                              isLoading // ✅ CHANGED
+                          child: isLoading
                               ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
@@ -347,13 +323,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             style: GoogleFonts.lato(),
                           ),
                           TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => const LoginScreen(),
-                                ),
-                              );
-                            },
+                            // ✅ GoRouter
+                            onPressed: () => context.go(AppRoutes.login),
                             child: Text(
                               'Log in',
                               style: GoogleFonts.lato(

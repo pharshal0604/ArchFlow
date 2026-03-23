@@ -1,5 +1,4 @@
-// lib/features/auth/data/repositories/profile_repository.dart
-
+import 'package:archflow/core/config/env_config.dart';
 import 'package:archflow/features/auth/data/models/profile_request_model.dart';
 import 'package:archflow/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:dio/dio.dart';
@@ -13,7 +12,19 @@ class ProfileRepository {
   ProfileRepository(this._apiClient);
 
   /// Submit user profile to backend
-  Future<Map<String, dynamic>> submitProfile(ProfileRequestModel profile) async {
+  Future<Map<String, dynamic>> submitProfile(
+    ProfileRequestModel profile,
+  ) async {
+    if (EnvConfig.isMockApi) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (kDebugMode) {
+        print('✅ [MOCK] Profile submitted');
+        print('📤 Data: ${profile.toJson()}');
+      }
+      return {'message': 'Profile submitted successfully', 'status': 'success'};
+    }
+
+    // 🟢 REAL API
     try {
       if (kDebugMode) {
         print('🔵 Submitting Profile...');
@@ -43,18 +54,18 @@ class ProfileRepository {
   String _handleError(DioException error) {
     if (error.response?.data != null) {
       final data = error.response!.data;
-      
+
       // Handle backend error messages
       if (data is Map && data['message'] != null) {
         return data['message'];
       }
-      
+
       // Handle validation errors
       if (data is Map && data['errors'] != null) {
         final errors = data['errors'] as List;
         return errors.map((e) => e['message']).join(', ');
       }
-      
+
       if (data is String) {
         return data;
       }
@@ -71,9 +82,13 @@ class ProfileRepository {
 
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode;
-        if (statusCode == 400) return 'Invalid profile data. Please check all fields.';
+        if (statusCode == 400) {
+          return 'Invalid profile data. Please check all fields.';
+        }
         if (statusCode == 401) return 'Unauthorized. Please login again.';
-        if (statusCode == 422) return 'Validation error. Please check your inputs.';
+        if (statusCode == 422) {
+          return 'Validation error. Please check your inputs.';
+        }
         if (statusCode == 500) return 'Server error. Please try again later.';
         return 'Server error ($statusCode)';
 

@@ -2,14 +2,15 @@
 
 import 'package:archflow/core/constants/app_enum_extensions.dart';
 import 'package:archflow/core/constants/app_enums.dart';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/architecture/screens/architecture_selection_screen.dart';
 import 'package:archflow/features/chat/presentation/providers/chat_provider.dart';
 import 'package:archflow/features/chat/presentation/widgets/chat_input_field.dart';
 import 'package:archflow/features/chat/presentation/widgets/chat_message_bubble.dart';
 import 'package:archflow/features/project/presentation/providers/project_onboarding_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class AIChatScreen extends ConsumerStatefulWidget {
   const AIChatScreen({super.key});
@@ -93,11 +94,10 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen>
     _scrollToBottom();
   }
 
+  // ✅ Correct
   void _proceedToReview() {
     ref.read(chatProvider.notifier).clearChat();
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => ArchitectureSelectionScreen()),
-    );
+    context.go(AppRoutes.architecture);
   }
 
   @override

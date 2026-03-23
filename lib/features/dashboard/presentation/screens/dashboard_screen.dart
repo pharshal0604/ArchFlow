@@ -1,8 +1,10 @@
 // lib/screens/dashboard/dashboard_screen.dart
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/project/presentation/screens/project_onboarding_flow_screen.dart';
 import 'package:archflow/shared/widgets/app_drawer.dart';
+import 'package:archflow/shared/widgets/under_development_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -10,7 +12,6 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ✅ Fixed - build was broken (missing return Scaffold)
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
@@ -19,7 +20,6 @@ class DashboardScreen extends StatelessWidget {
           'Dashboard',
           style: GoogleFonts.lato(
             fontWeight: FontWeight.bold,
-            // ✅ Fixed - uses theme
             color: Theme.of(context).appBarTheme.titleTextStyle?.color,
           ),
         ),
@@ -54,7 +54,6 @@ class DashboardScreen extends StatelessWidget {
               style: GoogleFonts.lato(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
-                // ✅ Fixed - uses theme
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -63,7 +62,6 @@ class DashboardScreen extends StatelessWidget {
               "Here's what's happening with your projects.",
               style: GoogleFonts.lato(
                 fontSize: 14,
-                // ✅ Fixed - uses theme
                 color: Theme.of(context).textTheme.bodyMedium?.color,
               ),
             ),
@@ -76,26 +74,18 @@ class DashboardScreen extends StatelessWidget {
               style: GoogleFonts.lato(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                // ✅ Fixed - uses theme
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 14),
 
-            /// 🌟 PRIMARY CARD
-            // ✅ Removed isDark param
+            /// 🌟 PRIMARY CARD — New Project
             _primaryCard(
               context,
               title: 'New Project',
               subtitle: 'Start a fresh workspace',
               icon: Icons.add,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ProjectOnboardingFlow(),
-                  ),
-                );
-              },
+              onTap: () => context.push(AppRoutes.project),
             ),
 
             const SizedBox(height: 18),
@@ -105,20 +95,22 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _miniCard(
                     context,
-                    // ✅ Removed isDark param
                     icon: Icons.folder_open,
                     title: 'Existing Projects',
                     subtitle: '12 Active',
+                    // ✅ GoRouter: push project list
+                    onTap: () => context.push(AppRoutes.project),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: _miniCard(
                     context,
-                    // ✅ Removed isDark param
                     icon: Icons.group,
                     title: 'Team Management',
                     subtitle: '8 Members',
+                    // ✅ GoRouter: push team screen
+                    onTap: () => context.push(AppRoutes.team),
                   ),
                 ),
               ],
@@ -135,7 +127,6 @@ class DashboardScreen extends StatelessWidget {
                   style: GoogleFonts.lato(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    // ✅ Fixed - uses theme
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -153,7 +144,6 @@ class DashboardScreen extends StatelessWidget {
 
             _activityTile(
               context,
-              // ✅ Removed isDark param
               title: 'Sarah updated API Documentation',
               time: '2 minutes ago',
               icon: Icons.description_outlined,
@@ -177,9 +167,10 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // ================== COMPONENTS ==================
+  // ══════════════════════════════════════════════════════════════════
+  // COMPONENTS
+  // ══════════════════════════════════════════════════════════════════
 
-  // ✅ Removed isDark param
   Widget _primaryCard(
     BuildContext context, {
     required String title,
@@ -248,58 +239,57 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // ✅ Removed isDark param - takes context instead
   Widget _miniCard(
     BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
+    VoidCallback? onTap, // ✅ added onTap so mini cards are tappable
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        // ✅ Fixed - uses theme
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.10),
-            blurRadius: 16,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            backgroundColor: AppColors.brandGreen.withOpacity(0.15),
-            child: Icon(icon, color: AppColors.brandGreen),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            style: GoogleFonts.lato(
-              fontWeight: FontWeight.w600,
-              // ✅ Fixed - uses theme
-              color: Theme.of(context).colorScheme.onSurface,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.10),
+              blurRadius: 16,
+              offset: const Offset(0, 10),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: GoogleFonts.lato(
-              fontSize: 13,
-              // ✅ Fixed - uses theme
-              color: Theme.of(context).textTheme.bodyMedium?.color,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              backgroundColor: AppColors.brandGreen.withOpacity(0.15),
+              child: Icon(icon, color: AppColors.brandGreen),
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: GoogleFonts.lato(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: GoogleFonts.lato(
+                fontSize: 13,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  // ✅ Removed isDark param - takes context instead
   Widget _activityTile(
     BuildContext context, {
     required String title,
@@ -310,7 +300,6 @@ class DashboardScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        // ✅ Fixed - uses theme
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
@@ -335,7 +324,6 @@ class DashboardScreen extends StatelessWidget {
                 Text(
                   title,
                   style: GoogleFonts.lato(
-                    // ✅ Fixed - uses theme
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -344,7 +332,6 @@ class DashboardScreen extends StatelessWidget {
                   time,
                   style: GoogleFonts.lato(
                     fontSize: 12,
-                    // ✅ Fixed - uses theme
                     color: Theme.of(context).textTheme.bodyMedium?.color,
                   ),
                 ),
@@ -356,12 +343,32 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // ✅ Removed isDark param - takes context instead
   Widget _bottomNav(BuildContext context) {
     return BottomNavigationBar(
       currentIndex: 0,
       selectedItemColor: AppColors.brandGreen,
       unselectedItemColor: Theme.of(context).textTheme.bodyMedium?.color,
+      onTap: (index) {
+        switch (index) {
+          case 0:
+            // already on home/dashboard — no-op
+            break;
+          case 1:
+            // ✅ GoRouter: push project (Tasks)
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const UnderDevelopmentScreen(),
+              ),
+            );
+            break;
+          case 2:
+            // TODO: wire search route when available
+            break;
+          case 3:
+            // TODO: wire settings route when available
+            break;
+        }
+      },
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
         BottomNavigationBarItem(icon: Icon(Icons.task), label: 'Tasks'),

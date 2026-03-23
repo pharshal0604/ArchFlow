@@ -3,7 +3,6 @@ import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
 import 'package:archflow/features/auth/presentation/providers/onboarding_notifier.dart';
-import 'package:archflow/features/profile/presentation/screens/final_review_screen.dart';
 import 'package:archflow/shared/widgets/step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,9 +50,7 @@ class _PrimaryGoalScreenState extends ConsumerState<PrimaryGoalScreen> {
 
     if (isEditing) {
       notifier.clearEditMode();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const FinalReviewScreen()),
-      );
+      notifier.goToStep(7);
     } else {
       notifier.nextStep();
     }

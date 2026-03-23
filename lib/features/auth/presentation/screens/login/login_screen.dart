@@ -1,15 +1,15 @@
+// ignore_for_file: avoid_print
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
 import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
-import 'package:archflow/features/auth/presentation/screens/login/reset_password_screen.dart';
-import 'package:archflow/features/auth/presentation/screens/register/register_screen.dart';
 import 'package:archflow/features/auth/presentation/widgets/remember_me_row.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:archflow/shared/widgets/app_input_decoration.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -18,17 +18,14 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-// ✅ CHANGED: ConsumerState
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
 
   String _email = '';
   String _password = '';
-
   bool _obscurePassword = true;
   bool _rememberMe = false;
 
-  // ✅ COMPLETELY NEW _submit METHOD
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
 
@@ -36,7 +33,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (kDebugMode) print('❌ Form validation failed');
       return;
     }
-
     _formKey.currentState!.save();
 
     if (kDebugMode) {
@@ -45,15 +41,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       print('   Remember Me: $_rememberMe');
     }
 
-    // ✅ CALL REAL API
     final success = await ref
         .read(authProvider.notifier)
         .login(email: _email, password: _password, rememberMe: _rememberMe);
 
-    if (kDebugMode) {
-      print('✅ Login result: $success');
-    }
-
+    if (kDebugMode) print('✅ Login result: $success');
     if (!mounted) return;
 
     if (success) {
@@ -63,16 +55,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         iconColor: AppColors.brandGreen,
         message: 'Login successful!',
       );
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
-        (_) => false,
-      );
+      // ✅ GoRouter: replace the entire back-stack with dashboard
+      context.go(AppRoutes.dashboard);
     } else {
       final error = ref.read(authProvider).error;
-      if (kDebugMode) {
-        print('❌ Login error: $error');
-      }
+      if (kDebugMode) print('❌ Login error: $error');
 
       AppSnackBar.show(
         context,
@@ -85,9 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(
-      authProvider.select((s) => s.isLoading),
-    ); // ✅ ADD
+    final isLoading = ref.watch(authProvider.select((s) => s.isLoading));
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -125,6 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
+                      // Email
                       TextFormField(
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [
@@ -143,63 +129,62 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? 'Enter a valid email'
                             : null,
                       ),
+                      const SizedBox(height: 16),
 
-                      const SizedBox(height: 20),
-
+                      // Password
                       TextFormField(
                         obscureText: _obscurePassword,
-                        decoration: appInputDecoration(
-                          context: context,
-                          label: 'Password',
-                          hint: '••••••••',
-                          icon: Icons.lock,
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
+                        decoration:
+                            appInputDecoration(
+                              context: context,
+                              label: 'Password',
+                              hint: '••••••••',
+                              icon: Icons.lock,
+                            ).copyWith(
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                              ),
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                        ),
                         onChanged: (v) => _password = v,
-                        validator: (v) => v == null || v.length < 6
-                            ? 'Minimum 6 characters'
+                        validator: (v) => v == null || v.isEmpty
+                            ? 'Password is required'
                             : null,
                       ),
-
                       const SizedBox(height: 12),
 
+                      // Remember me + forgot password
                       RememberMeRow(
                         value: _rememberMe,
                         onChanged: (v) =>
                             setState(() => _rememberMe = v ?? false),
-                        onForgotPassword: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const ResetPasswordScreen(),
-                            ),
-                          );
-                        },
+                        onForgotPassword: () =>
+                            // ✅ GoRouter: push onto the stack
+                            context.push(AppRoutes.resetPassword),
                       ),
+                      const SizedBox(height: 24),
 
-                      const SizedBox(height: 30),
-
+                      // Submit button
                       SizedBox(
                         width: double.infinity,
                         height: 52,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _submit,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.brandGreen,
+                          ),
                           child: isLoading
                               ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
                               : Text(
-                                  'Login',
+                                  'Log In',
                                   style: GoogleFonts.lato(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
@@ -207,9 +192,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                         ),
                       ),
-
                       const SizedBox(height: 12),
 
+                      // Register link
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -218,16 +203,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             style: GoogleFonts.lato(),
                           ),
                           TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => const RegisterScreen(),
-                                ),
-                              );
-                            },
+                            onPressed: () =>
+                                // ✅ GoRouter: go (replace) to register
+                                context.go(AppRoutes.register),
                             child: Text(
-                              'Sign up',
+                              'Sign Up',
                               style: GoogleFonts.lato(
+                                color: AppColors.brandGreen,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

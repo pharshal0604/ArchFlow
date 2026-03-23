@@ -1,33 +1,47 @@
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/team/presentation/screens/team_management_screen.dart';
+import 'package:archflow/shared/widgets/under_development_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ArchitectureSelectionScreen extends StatelessWidget {
   const ArchitectureSelectionScreen({super.key});
 
-  // Under Development Page
+  // ADD THIS ✅
   void _navigateToUnderDevelopment(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const UnderDevelopmentPage()),
+      MaterialPageRoute(builder: (_) => const UnderDevelopmentScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       appBar: AppBar(
         elevation: 0,
+        backgroundColor: isDark
+            ? AppColors.darkBackground
+            : AppColors.lightBackground,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: isDark ? AppColors.darkIcon : AppColors.lightIcon,
+          ),
+          onPressed: () => context.pop(),
         ),
         title: Text(
           'Choose What to Design',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+          style: GoogleFonts.lato(
+            color: isDark
+                ? AppColors.darkTextPrimary
+                : AppColors.lightTextPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -77,7 +91,9 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                           style: GoogleFonts.lato(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onBackground,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.lightTextPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -85,9 +101,9 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                           'Tap any card to learn more',
                           style: GoogleFonts.lato(
                             fontSize: 14,
-                            color: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.color,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
                           ),
                         ),
                       ],
@@ -153,9 +169,7 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                   description:
                       'Organize your development team by assigning roles, responsibilities, and tasks.',
                   gradientColors: const [Color(0xFF30CFD0), Color(0xFF330867)],
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (ctx) => TeamManagementScreen()),
-                  ),
+                  onTap: () => context.push(AppRoutes.team),
                 ),
               ],
             ),
@@ -182,8 +196,9 @@ class _ArchitectureCard extends StatelessWidget {
     required this.onTap,
   });
 
-  // ✅ Info icon opens minimal dialog
   void _showInfoDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.6),
@@ -193,7 +208,7 @@ class _ArchitectureCard extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 400),
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
+            color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
@@ -206,7 +221,6 @@ class _ArchitectureCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Icon with gradient background
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -227,36 +241,34 @@ class _ArchitectureCard extends StatelessWidget {
                 child: Icon(icon, color: Colors.white, size: 48),
               ),
               const SizedBox(height: 24),
-
-              // Title
               Text(
                 title.replaceAll('\n', ' '),
                 style: GoogleFonts.lato(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: Theme.of(context).colorScheme.onSurface,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.lightTextPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-
-              // Description only - no subtitle
               Text(
                 description,
                 style: GoogleFonts.lato(
                   fontSize: 15,
                   height: 1.6,
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-
-              // Single close button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => context.pop(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: gradientColors.first,
                     foregroundColor: Colors.white,
@@ -284,10 +296,12 @@ class _ArchitectureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap, // ✅ Card tap goes directly to Under Development
+        onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         splashColor: gradientColors.first.withOpacity(0.1),
         highlightColor: gradientColors.first.withOpacity(0.05),
@@ -295,8 +309,10 @@ class _ArchitectureCard extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Theme.of(context).colorScheme.surface,
-                Theme.of(context).colorScheme.surface.withOpacity(0.95),
+                isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                isDark
+                    ? AppColors.darkSurface.withOpacity(0.95)
+                    : AppColors.lightSurface.withOpacity(0.95),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -313,22 +329,21 @@ class _ArchitectureCard extends StatelessWidget {
                 offset: const Offset(0, 8),
               ),
               BoxShadow(
-                color: Theme.of(
-                  context,
-                ).shadowColor, // ✅ Uses theme shadow color
+                color: isDark
+                    ? Colors.black.withOpacity(0.2)
+                    : Colors.black.withOpacity(0.05),
                 blurRadius: 15,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.all(18), // ✅ Reduced padding
+            padding: const EdgeInsets.all(18),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Icon with gradient
                 Container(
-                  padding: const EdgeInsets.all(14), // ✅ Reduced padding
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: gradientColors,
@@ -344,20 +359,17 @@ class _ArchitectureCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 28, // ✅ Reduced icon size
-                  ),
+                  child: Icon(icon, color: Colors.white, size: 28),
                 ),
-                const SizedBox(height: 12), // ✅ Reduced spacing
-                // Title
+                const SizedBox(height: 12),
                 Text(
                   title,
                   style: GoogleFonts.lato(
-                    fontSize: 15, // ✅ Reduced font size
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.lightTextPrimary,
                     height: 1.3,
                   ),
                   textAlign: TextAlign.center,
@@ -365,12 +377,8 @@ class _ArchitectureCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
-
-                // Info icon - opens dialog
                 GestureDetector(
-                  onTap: () {
-                    _showInfoDialog(context); // ✅ Only info icon opens dialog
-                  },
+                  onTap: () => _showInfoDialog(context),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -399,12 +407,23 @@ class UnderDevelopmentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       appBar: AppBar(
         elevation: 0,
+        backgroundColor: isDark
+            ? AppColors.darkBackground
+            : AppColors.lightBackground,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new),
-          onPressed: () => Navigator.pop(context),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: isDark ? AppColors.darkIcon : AppColors.lightIcon,
+          ),
+          onPressed: () => context.pop(),
         ),
       ),
       body: Center(
@@ -436,7 +455,9 @@ class UnderDevelopmentPage extends StatelessWidget {
                 style: GoogleFonts.lato(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
-                  color: Theme.of(context).colorScheme.onBackground,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.lightTextPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -446,13 +467,15 @@ class UnderDevelopmentPage extends StatelessWidget {
                 style: GoogleFonts.lato(
                   fontSize: 16,
                   height: 1.6,
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => context.pop(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.brandGreen,
                   foregroundColor: Colors.white,

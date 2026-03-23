@@ -1,8 +1,8 @@
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/core/utils/app_snackbar.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:archflow/features/integrations/presentation/widgets/integration_card.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class GitHubIntegrationScreen extends StatelessWidget {
@@ -10,7 +10,12 @@ class GitHubIntegrationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -23,7 +28,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
+                      color: isDark
+                          ? AppColors.darkSurface
+                          : AppColors.lightSurface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -39,7 +46,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                       style: GoogleFonts.lato(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onBackground,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
                       ),
                     ),
                   ),
@@ -54,7 +63,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                 style: GoogleFonts.lato(
                   fontSize: 15,
                   height: 1.5,
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
               ),
 
@@ -67,9 +78,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                     children: [
                       IntegrationCard(
                         icon: Icons.code,
-                        iconBackgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.surface,
+                        iconBackgroundColor: isDark
+                            ? const Color(0xFF1F2328)
+                            : const Color(0xFFF6F8FA),
                         title: 'Authorize GitHub Access',
                         description:
                             'Connect your account to sync your public repositories and enable automated project tracking.',
@@ -84,9 +95,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                       // Future integration placeholders (locked)
                       IntegrationCard(
                         icon: Icons.dashboard,
-                        iconBackgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.surface,
+                        iconBackgroundColor: isDark
+                            ? const Color(0xFF1A1A2E)
+                            : const Color(0xFFF3F4F6),
                         title: 'Linear Integration',
                         description:
                             'Sync tasks and issues with Linear project management.',
@@ -101,9 +112,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
 
                       IntegrationCard(
                         icon: Icons.storage,
-                        iconBackgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.surface,
+                        iconBackgroundColor: isDark
+                            ? const Color(0xFF1C1E26)
+                            : const Color(0xFFF9FAFB),
                         title: 'Jira Integration',
                         description:
                             'Connect with Jira for enterprise project tracking.',
@@ -124,10 +135,14 @@ class GitHubIntegrationScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface.withOpacity(0.7),
+                  color: isDark
+                      ? AppColors.darkSurface.withOpacity(0.5)
+                      : AppColors.lightSurface.withOpacity(0.7),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Theme.of(context).dividerColor,
+                    color: isDark
+                        ? AppColors.darkDivider
+                        : AppColors.lightDivider,
                     width: 1,
                   ),
                 ),
@@ -136,7 +151,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                     Icon(
                       Icons.info_outline,
                       size: 20,
-                      color: Theme.of(context).iconTheme.color,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -144,9 +161,9 @@ class GitHubIntegrationScreen extends StatelessWidget {
                         text: TextSpan(
                           style: GoogleFonts.lato(
                             fontSize: 13,
-                            color: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.color,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
                           ),
                           children: [
                             const TextSpan(
@@ -176,31 +193,35 @@ class GitHubIntegrationScreen extends StatelessWidget {
 
   void _handleGitHubConnect(BuildContext context) {
     // TODO: Implement GitHub OAuth flow
-
-    AppSnackBar.show(
-      context,
-      message: 'Opening GitHub authorization...',
-      icon: Icons.link,
-      iconColor: AppColors.brandGreen,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Opening GitHub authorization...',
+          style: GoogleFonts.lato(),
+        ),
+        backgroundColor: AppColors.brandGreen,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
 
     // Navigate to next screen after connection
-    // Navigator.of(context).pushReplacement(
-    //   MaterialPageRoute(builder: (_) => const DashboardScreen()),
-    // );
+    // context.go(AppRoutes.dashboard);
   }
 
   void _handleSkip(BuildContext context) {
-    AppSnackBar.show(
-      context,
-      icon: Icons.info_outline,
-      iconColor: AppColors.brandGreen,
-      message: 'You can connect GitHub later from settings',
+    // Navigate to dashboard without connecting
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'You can connect GitHub later from settings',
+          style: GoogleFonts.lato(),
+        ),
+        backgroundColor: const Color(0xFF6B7280),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
 
     // Navigate to next screen
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const DashboardScreen()),
-    );
+    context.go(AppRoutes.dashboard);
   }
 }

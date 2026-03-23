@@ -7,7 +7,7 @@ class IntegrationStatus {
   final DateTime? connectedAt;
   final String? username;
 
-  const IntegrationStatus({
+  const IntegrationStatus({ 
     required this.provider,
     required this.isConnected,
     this.connectedAt,

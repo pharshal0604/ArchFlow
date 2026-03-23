@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
-import 'package:archflow/features/profile/presentation/screens/onboarding_flow.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -98,10 +99,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       f.unfocus();
     }
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const OnboardingFlow()),
-      (_) => false,
-    );
+    context.go(AppRoutes.profile);
   }
 
   void _onOtpChanged(String value, int index) {

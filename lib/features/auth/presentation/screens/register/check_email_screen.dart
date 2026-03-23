@@ -1,6 +1,7 @@
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/auth/presentation/screens/register/otp_verification_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class CheckEmailScreen extends StatelessWidget {
@@ -86,10 +87,8 @@ class CheckEmailScreen extends StatelessWidget {
                   backgroundColor: AppColors.brandGreen,
                 ),
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => OtpVerificationScreen(email: email),
-                    ),
+                  context.go(
+                    '${AppRoutes.otpVerification}?email=${Uri.encodeComponent(email)}',
                   );
                 },
                 child: Text(

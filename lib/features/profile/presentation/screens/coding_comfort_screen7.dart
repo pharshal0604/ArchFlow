@@ -3,7 +3,6 @@ import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
 import 'package:archflow/features/auth/presentation/providers/onboarding_notifier.dart';
-import 'package:archflow/features/profile/presentation/screens/final_review_screen.dart';
 import 'package:archflow/shared/widgets/app_dropdown.dart';
 import 'package:archflow/shared/widgets/step_header.dart';
 import 'package:flutter/material.dart';
@@ -96,18 +95,9 @@ class _CodingComfortScreenState extends ConsumerState<CodingComfortScreen> {
     notifier.setDebuggingConfidence(_debugging!);
     notifier.setProblemSolvingAreas(selectedAreas);
 
-    final isEditing = ref.read(onboardingProvider).isEditingFromReview;
 
-    if (isEditing) {
-      notifier.clearEditMode();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const FinalReviewScreen()),
-      );
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const FinalReviewScreen()),
-      );
-    }
+    notifier.clearEditMode();
+    notifier.goToStep(7);
   }
 
   // ✅ Reusable card with theme colors
@@ -118,9 +108,7 @@ class _CodingComfortScreenState extends ConsumerState<CodingComfortScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: child,
     );

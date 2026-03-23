@@ -1,5 +1,4 @@
 import 'package:archflow/core/constants/app_enum_extensions.dart';
-import 'package:archflow/features/profile/presentation/screens/final_review_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
@@ -104,14 +103,10 @@ class _EducationBackgroundScreenState
     final isEditing = ref.read(onboardingProvider).isEditingFromReview;
 
     if (isEditing) {
-      // Return to Final Review
       notifier.clearEditMode();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const FinalReviewScreen()),
-      );
+      notifier.goToStep(7); // FinalReviewScreen is step 7
     } else {
-      // Normal flow
-      notifier.nextStep(); // Or Navigator.push for screen 7
+      notifier.nextStep();
     }
   }
 

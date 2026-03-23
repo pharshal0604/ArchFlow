@@ -1,10 +1,7 @@
+import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/auth/presentation/screens/login/login_screen.dart';
-import 'package:archflow/features/auth/presentation/screens/register/register_screen.dart';
-import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:archflow/features/integrations/presentation/screens/github_integration_screen.dart';
-import 'package:archflow/features/project/presentation/screens/project_onboarding_flow_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -16,6 +13,7 @@ class HomeScreen extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
+            // ── Hero image area ──────────────────────────────────────────
             Expanded(
               flex: 6,
               child: Padding(
@@ -40,111 +38,45 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // ── Primary: Register ────────────────────────────────
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 52,
                       child: ElevatedButton(
+                        onPressed: () => context.go(AppRoutes.register),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.brandGreen,
-                          foregroundColor: Colors.white,
                         ),
-                        onPressed: () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
-                            ),
-                          );
-                        },
                         child: Text(
-                          'Login',
-                          style: GoogleFonts.lato(fontWeight: FontWeight.bold),
+                          'Register',
+                          style: GoogleFonts.lato(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
+                    // ── Secondary: Log in ────────────────────────────────
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 52,
                       child: OutlinedButton(
+                        onPressed: () => context.go(AppRoutes.login),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.brandGreen,
                           side: const BorderSide(color: AppColors.brandGreen),
                         ),
-                        onPressed: () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
-                          );
-                        },
                         child: Text(
-                          'Register',
+                          'Log In',
                           style: GoogleFonts.lato(
                             fontWeight: FontWeight.w600,
                             color: AppColors.brandGreen,
+                            fontSize: 16,
                           ),
                         ),
                       ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Trial Code
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (_) => const DashboardScreen(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'Continue as a guest',
-                            style: GoogleFonts.lato(
-                              fontSize: 13,
-                              color: AppColors.brandGreen,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (_) => const ProjectOnboardingFlow(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'Continue as a guest',
-                            style: GoogleFonts.lato(
-                              fontSize: 13,
-                              color: AppColors.brandGreen,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (_) => const GitHubIntegrationScreen(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'Continue as a guest',
-                            style: GoogleFonts.lato(
-                              fontSize: 13,
-                              color: AppColors.brandGreen,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
