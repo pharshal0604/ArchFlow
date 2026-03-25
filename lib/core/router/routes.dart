@@ -9,8 +9,6 @@ class AppRoutes {
   static const String register = '/register';
   static const String resetPassword = '/reset-password';
   static const String otpVerification = '/otp-verification';
-
-  /// After registration: /check-email?email=user@example.com
   static const String checkEmail = '/check-email';
 
   // ─── Protected ──────────────────────────────────────────────────────────────
@@ -21,30 +19,32 @@ class AppRoutes {
   static const String team = '/team';
   static const String architecture = '/architecture';
   static const String integrations = '/integrations';
-
-  // ─── Misc / always accessible ───────────────────────────────────────────────
   static const String legal = '/legal';
+
+  // ─── Architecture (parent + children) ───────────────────────────────────────
+  static const String architectureBackend = '/architecture/backend';
+  static const String architectureFrontend = '/architecture/frontend';
+  static const String architectureDatabase = '/architecture/database';
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
 
-  /// Build the check-email URL with the email as a query parameter.
   static String checkEmailPath(String email) =>
       '$checkEmail?email=${Uri.encodeComponent(email)}';
 
-  /// Auth routes (login/register only) — redirect to dashboard if authenticated.
   static const List<String> authRoutes = [login, register, resetPassword];
 
-  /// Verification routes — accessible regardless of auth state.
   static const List<String> verificationRoutes = [checkEmail, otpVerification];
 
-  /// All routes that require authentication.
   static const List<String> protectedRoutes = [
     dashboard,
     chat,
     profile,
     project,
     team,
-    architecture,
     integrations,
+    architecture,
+    architectureBackend,
+    architectureFrontend,
+    architectureDatabase,
   ];
 }

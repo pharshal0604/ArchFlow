@@ -1,15 +1,15 @@
 // ignore_for_file: avoid_print
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:archflow/shared/widgets/app_input_decoration.dart';
 import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
 import 'package:archflow/features/auth/presentation/widgets/remember_me_row.dart';
-import 'package:archflow/shared/widgets/app_input_decoration.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -55,7 +55,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         iconColor: AppColors.brandGreen,
         message: 'Login successful!',
       );
-      // ✅ GoRouter: replace the entire back-stack with dashboard
       context.go(AppRoutes.dashboard);
     } else {
       final error = ref.read(authProvider).error;

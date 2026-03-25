@@ -1,6 +1,7 @@
 // lib/core/constants/app_enum_extensions.dart
 // Contains all extension methods for enums
 
+import 'package:archflow/core/theme/app_color.dart';
 import 'package:flutter/material.dart';
 import 'app_enums.dart';
 
@@ -962,6 +963,57 @@ extension MessageIntentExtension on MessageIntent {
         return 'Code Review';
       case MessageIntent.traceability:
         return 'Traceability';
+    }
+  }
+}
+// ADD at bottom of app_enum_extensions.dart
+
+// ============================================================================
+// ARCHITECTURE SCREEN EXTENSIONS
+// ============================================================================
+
+extension NodeTypeExtension on NodeType {
+  String get label {
+    switch (this) {
+      case NodeType.edge:
+        return 'EDGE';
+      case NodeType.logic:
+        return 'LOGIC';
+      case NodeType.data:
+        return 'DATA';
+      case NodeType.cache:
+        return 'CACHE';
+      case NodeType.network:
+        return 'NETWORK';
+      case NodeType.core:
+        return 'CORE';
+      case NodeType.frontendInterface:
+        return 'INTERFACE';
+      case NodeType.assist:
+        return 'ASSIST';
+      case NodeType.hotData:
+        return 'HOT DATA';
+      case NodeType.relational:
+        return 'RELATIONAL';
+      case NodeType.dbIndex:
+        return 'INDEX';
+      case NodeType.coldStorage:
+        return 'COLD STORAGE';
+    }
+  }
+}
+
+extension NodeStatusExtension on NodeStatus {
+  Color get color {
+    switch (this) {
+      case NodeStatus.online:
+        return AppColors.nodeGreen;
+      case NodeStatus.offline:
+        return AppColors.nodeRed;
+      case NodeStatus.degraded:
+        return AppColors.nodeAmber;
+      case NodeStatus.syncing:
+        return AppColors.nodeAmber;
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:archflow/features/auth/data/models/profile_request_model.dart';
 import 'package:archflow/features/auth/data/repositories/profile_repository.dart';
+import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _undefined = Object();
@@ -50,6 +51,8 @@ class ProfileNotifier extends Notifier<ProfileState> {
         response: response,
         error: null,
       );
+
+      await ref.read(authProvider.notifier).setProfileComplete();
 
       return true;
     } catch (e) {

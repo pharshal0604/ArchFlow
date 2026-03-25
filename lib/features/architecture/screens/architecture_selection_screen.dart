@@ -8,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 class ArchitectureSelectionScreen extends StatelessWidget {
   const ArchitectureSelectionScreen({super.key});
 
-  // ADD THIS ✅
   void _navigateToUnderDevelopment(BuildContext context) {
     Navigator.push(
       context,
@@ -129,7 +128,8 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                   description:
                       'Generate a complete backend system architecture including API design, database schema, and microservices structure.',
                   gradientColors: const [Color(0xFF667EEA), Color(0xFF764BA2)],
-                  onTap: () => _navigateToUnderDevelopment(context),
+                  // ✅ CHANGED — navigate to real screen
+                  onTap: () => context.push(AppRoutes.architectureBackend),
                 ),
                 _ArchitectureCard(
                   icon: Icons.web_outlined,
@@ -137,7 +137,7 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                   description:
                       'Create a comprehensive frontend architecture with component hierarchy, state management patterns, and UI/UX guidelines.',
                   gradientColors: const [Color(0xFFF093FB), Color(0xFFF5576C)],
-                  onTap: () => _navigateToUnderDevelopment(context),
+                  onTap: () => context.push(AppRoutes.architectureFrontend),
                 ),
                 _ArchitectureCard(
                   icon: Icons.data_object_outlined,
@@ -145,7 +145,7 @@ class ArchitectureSelectionScreen extends StatelessWidget {
                   description:
                       'Design optimized database schemas with entity relationships, indexes, and query optimization strategies.',
                   gradientColors: const [Color(0xFF4FACFE), Color(0xFF00F2FE)],
-                  onTap: () => _navigateToUnderDevelopment(context),
+                  onTap: () => context.push(AppRoutes.architectureDatabase),
                 ),
                 _ArchitectureCard(
                   icon: Icons.api_outlined,
@@ -394,108 +394,6 @@ class _ArchitectureCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ✅ Under Development Page
-class UnderDevelopmentPage extends StatelessWidget {
-  const UnderDevelopmentPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.darkBackground
-          : AppColors.lightBackground,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: isDark
-            ? AppColors.darkBackground
-            : AppColors.lightBackground,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: isDark ? AppColors.darkIcon : AppColors.lightIcon,
-          ),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.brandGreen.withOpacity(0.2),
-                      AppColors.brandGreen.withOpacity(0.1),
-                    ],
-                  ),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.construction_outlined,
-                  size: 80,
-                  color: AppColors.brandGreen,
-                ),
-              ),
-              const SizedBox(height: 32),
-              Text(
-                'Under Development',
-                style: GoogleFonts.lato(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.lightTextPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'This feature is coming soon!\nStay tuned for updates.',
-                style: GoogleFonts.lato(
-                  fontSize: 16,
-                  height: 1.6,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 40),
-              ElevatedButton(
-                onPressed: () => context.pop(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandGreen,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 16,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Go Back',
-                  style: GoogleFonts.lato(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

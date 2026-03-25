@@ -6,78 +6,34 @@
 // ============================================================================
 
 /// User role selected during registration
-enum UserRole { 
-  juniorDeveloper, 
-  student 
-}
+enum UserRole { juniorDeveloper, student }
 
 /// Highest education level of the user
-enum EducationLevel { 
-  diploma, 
-  undergraduate, 
-  postgraduate, 
-  selfTaught 
-}
+enum EducationLevel { diploma, undergraduate, postgraduate, selfTaught }
 
 /// Computer science background
-enum CsBackground { 
-  cs, 
-  nonCs, 
-  noDegree 
-}
+enum CsBackground { cs, nonCs, noDegree }
 
 /// Skill proficiency level
-enum ProficiencyLevel { 
-  beginner, 
-  intermediate, 
-  advanced 
-}
+enum ProficiencyLevel { beginner, intermediate, advanced }
 
 /// Preferred timeline to achieve goal
-enum Timeline { 
-  oneToTwoWeeks, 
-  oneMonth, 
-  threeMonths, 
-  sixPlusMonths 
-}
+enum Timeline { oneToTwoWeeks, oneMonth, threeMonths, sixPlusMonths }
 
 /// Architecture knowledge level
-enum ArchitectureLevel { 
-  none, 
-  mvc, 
-  layered, 
-  clean, 
-  microservices 
-}
+enum ArchitectureLevel { none, mvc, layered, clean, microservices }
 
 /// Database type preference
-enum DatabaseType { 
-  relational, 
-  nosql, 
-  both 
-}
+enum DatabaseType { relational, nosql, both }
 
 /// Database comfort level
-enum ComfortLevel { 
-  basicQueries, 
-  schemaDesign, 
-  indexing, 
-  transactions 
-}
+enum ComfortLevel { basicQueries, schemaDesign, indexing, transactions }
 
 /// Coding frequency
-enum CodingFrequency { 
-  rarely, 
-  sometimes, 
-  daily 
-}
+enum CodingFrequency { rarely, sometimes, daily }
 
 /// Debugging confidence level
-enum DebuggingConfidence { 
-  low, 
-  medium, 
-  high 
-}
+enum DebuggingConfidence { low, medium, high }
 
 /// Primary learning / career goal
 enum PrimaryGoal {
@@ -99,31 +55,13 @@ enum SkillCategory {
 }
 
 /// Frontend technologies
-enum FrontendTechnology { 
-  react, 
-  flutter, 
-  angular, 
-  vue, 
-  htmlCssJs, 
-  other 
-}
+enum FrontendTechnology { react, flutter, angular, vue, htmlCssJs, other }
 
 /// Backend technologies
-enum BackendTechnology { 
-  springBoot, 
-  nodeJs, 
-  django, 
-  firebase, 
-  csharp, 
-  other 
-}
+enum BackendTechnology { springBoot, nodeJs, django, firebase, csharp, other }
 
 /// API knowledge level
-enum ApiKnowledge { 
-  beginner, 
-  intermediate, 
-  advanced 
-}
+enum ApiKnowledge { beginner, intermediate, advanced }
 
 /// Architecture experience level
 enum ArchitectureExperience {
@@ -153,14 +91,7 @@ enum FamiliarConcept {
 }
 
 /// Database systems
-enum DatabaseSystem { 
-  mysql, 
-  postgresql, 
-  oracle, 
-  mongodb, 
-  firebase, 
-  other 
-}
+enum DatabaseSystem { mysql, postgresql, oracle, mongodb, firebase, other }
 
 /// Problem solving skill areas
 enum ProblemSolvingArea {
@@ -185,6 +116,23 @@ enum ProjectCategory {
   productivity,
   other,
 }
+
+enum NodeType {
+  edge,
+  logic,
+  data,
+  cache,
+  network,
+  core,
+  frontendInterface,
+  assist,
+  hotData,
+  relational,
+  dbIndex,
+  coldStorage,
+}
+
+enum NodeStatus { online, offline, degraded, syncing }
 
 /// User type for requirements gathering
 enum UserType {
@@ -226,11 +174,7 @@ enum PlatformType {
 }
 
 /// Supported device types
-enum SupportedDevice {
-  desktop,
-  tablet,
-  mobile,
-}
+enum SupportedDevice { desktop, tablet, mobile }
 
 /// Expected project timeline
 enum ExpectedTimeline {
@@ -270,23 +214,14 @@ enum DataSensitivity {
 }
 
 /// Compliance requirements
-enum ComplianceNeeds {
-  gdpr,
-  hipaa,
-  pciDss,
-  none,
-}
+enum ComplianceNeeds { gdpr, hipaa, pciDss, none }
 
 // ============================================================================
 // INTEGRATION & EXTERNAL SERVICES
 // ============================================================================
 
 /// Integration providers
-enum IntegrationProvider { 
-  github, 
-  linear, 
-  jira 
-}
+enum IntegrationProvider { github, linear, jira }
 
 // ============================================================================
 // AI CHAT ENUMS
@@ -303,11 +238,7 @@ enum ChatPhase {
 }
 
 /// Chat message type
-enum MessageType {
-  user,
-  ai,
-  system,
-}
+enum MessageType { user, ai, system }
 
 /// Chat message intent/purpose
 enum MessageIntent {

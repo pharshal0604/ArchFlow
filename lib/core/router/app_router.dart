@@ -1,26 +1,25 @@
-import 'package:archflow/core/router/routes.dart';
 import 'package:archflow/features/architecture/screens/architecture_selection_screen.dart';
+import 'package:archflow/features/architecture/screens/backend_architecture_screen.dart';
 import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
 import 'package:archflow/features/auth/presentation/screens/login/login_screen.dart';
 import 'package:archflow/features/auth/presentation/screens/login/reset_password_screen.dart';
 import 'package:archflow/features/auth/presentation/screens/register/check_email_screen.dart';
 import 'package:archflow/features/auth/presentation/screens/register/otp_verification_screen.dart';
 import 'package:archflow/features/auth/presentation/screens/register/register_screen.dart';
-import 'package:archflow/features/chat/presentation/screens/ai_chat_screen.dart';
 import 'package:archflow/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:archflow/features/dashboard/presentation/screens/home.dart';
-import 'package:archflow/features/integrations/presentation/screens/github_integration_screen.dart';
 import 'package:archflow/features/legal/terms_and_conditions_screen.dart';
+import 'package:archflow/features/dashboard/presentation/screens/home.dart';
+import 'package:archflow/features/chat/presentation/screens/ai_chat_screen.dart';
 import 'package:archflow/features/profile/presentation/screens/onboarding_flow.dart';
-import 'package:archflow/features/project/presentation/screens/project_onboarding_flow_screen.dart';
 import 'package:archflow/features/team/presentation/screens/team_management_screen.dart';
+import 'package:archflow/features/project/presentation/screens/project_onboarding_flow_screen.dart';
+import 'package:archflow/features/integrations/presentation/screens/github_integration_screen.dart';
+import 'package:archflow/features/frontend_architecture/presentation/frontend_architecture_screen.dart';
+import 'package:archflow/features/database_architecture/presentation/database_architecture_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-// ---------------------------------------------------------------------------
-// Router notifier – bridges Riverpod authProvider → GoRouter redirect
-// ---------------------------------------------------------------------------
+import 'package:archflow/core/router/routes.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
@@ -28,10 +27,6 @@ class _RouterNotifier extends ChangeNotifier {
   }
   final Ref _ref;
 }
-
-// ---------------------------------------------------------------------------
-// Router provider
-// ---------------------------------------------------------------------------
 
 final routerProvider = Provider<GoRouter>((ref) {
   final notifier = _RouterNotifier(ref);
@@ -42,12 +37,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: true,
     refreshListenable: notifier,
 
-    // ── Global redirect guard ──────────────────────────────────────────────
     redirect: (context, state) {
       final authState = ref.read(authProvider);
+
       if (authState.isLoading) return null;
 
       final isAuthenticated = authState.isAuthenticated;
+      final isProfileComplete = authState.isProfileComplete;
       final location = state.matchedLocation;
 
       final isAuthRoute = AppRoutes.authRoutes.any(
@@ -59,33 +55,44 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isVerificationRoute = AppRoutes.verificationRoutes.any(
         (r) => location.startsWith(r),
       );
+      final isProfileRoute = location.startsWith(AppRoutes.profile);
+      final isIntegrationsRoute = location.startsWith(AppRoutes.integrations);
 
-      // ✅ Always allow verification routes — never redirect them
+      // 1. Always allow verification routes
       if (isVerificationRoute) return null;
 
-      // ✅ Unauthenticated user trying to access protected route
+      // 2. Unauthenticated → login
       if (!isAuthenticated && isProtected) return AppRoutes.login;
 
-      // ✅ Authenticated user trying to access login/register
-      if (isAuthenticated && isAuthRoute) return AppRoutes.dashboard;
+      // 3. Authenticated but profile incomplete → force to /profile
+      //    Allow /profile, /integrations, /legal through so they can finish
+      if (isAuthenticated && !isProfileComplete) {
+        if (isProfileRoute ||
+            isIntegrationsRoute ||
+            location == AppRoutes.legal) {
+          return null;
+        }
+        return AppRoutes.profile;
+      }
 
-      // ✅ Authenticated user on home → go to dashboard
-      if (isAuthenticated && location == AppRoutes.home) {
+      // 4. Authenticated + complete on login/register → dashboard
+      if (isAuthenticated && isProfileComplete && isAuthRoute) {
+        return AppRoutes.dashboard;
+      }
+
+      // 5. Authenticated + complete on home → dashboard
+      if (isAuthenticated && isProfileComplete && location == AppRoutes.home) {
         return AppRoutes.dashboard;
       }
 
       return null;
     },
 
-    // ── Route table ───────────────────────────────────────────────────────
     routes: [
-      // ── Landing / Home ──────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
       ),
-
-      // ── Auth ────────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
@@ -117,57 +124,55 @@ final routerProvider = Provider<GoRouter>((ref) {
           return CheckEmailScreen(email: email);
         },
       ),
-
-      // ── Dashboard (protected) ───────────────────────────────────────────
       GoRoute(
         path: AppRoutes.dashboard,
         builder: (context, state) => const DashboardScreen(),
       ),
-
-      // ── AI Chat (protected) ─────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.chat,
         builder: (context, state) => const AIChatScreen(),
       ),
-
-      // ── User Profile Onboarding (protected) ─────────────────────────────
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => const OnboardingFlow(),
       ),
-
-      // ── Project Creation Flow (protected) ───────────────────────────────
       GoRoute(
         path: AppRoutes.project,
         builder: (context, state) => const ProjectOnboardingFlow(),
       ),
-
-      // ── Team Management (protected) ─────────────────────────────────────
       GoRoute(
         path: AppRoutes.team,
         builder: (context, state) => const TeamManagementScreen(),
       ),
-
-      // ── Architecture Tools (protected) ──────────────────────────────────
       GoRoute(
         path: AppRoutes.architecture,
-        builder: (context, state) => const ArchitectureSelectionScreen(),
-      ),
 
-      // ── Integrations / GitHub (protected) ───────────────────────────────
+        builder: (context, state) => const ArchitectureSelectionScreen(),
+        routes: [
+          GoRoute(
+            path: 'backend',
+            builder: (context, state) => const BackendArchitectureScreen(),
+          ),
+          GoRoute(
+            path: 'frontend',
+            builder: (context, state) => const FrontendArchitectureScreen(),
+          ),
+          GoRoute(
+            path: 'database',
+            builder: (context, state) => const DatabaseArchitectureScreen(),
+          ),
+        ],
+      ),
       GoRoute(
         path: AppRoutes.integrations,
         builder: (context, state) => const GitHubIntegrationScreen(),
       ),
-
-      // ── Legal (always accessible) ────────────────────────────────────────
       GoRoute(
         path: AppRoutes.legal,
         builder: (context, state) => const TermsAndConditionsScreen(),
       ),
     ],
 
-    // ── Error page ────────────────────────────────────────────────────────
     errorBuilder: (context, state) => Scaffold(
       body: Center(
         child: Text(
