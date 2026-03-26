@@ -1,17 +1,19 @@
 // lib/features/backend_architecture/presentation/widgets/arch_spec_panel.dart
 
-import 'package:archflow/features/backend_architecture/model/service_node.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:archflow/core/theme/app_color.dart';
+import 'package:archflow/core/theme/app_text_styles.dart';
 import 'package:archflow/core/constants/app_enum_extensions.dart';
+import 'package:archflow/features/backend_architecture/models/service_node.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ArchSpecPanel extends StatelessWidget {
   final ServiceNode node;
   final TabController tabController;
   final VoidCallback onClose;
   final List<ServiceNode> allNodes;
-  final ScrollController scrollController; // ← replaces sizeAnim
+  final ScrollController scrollController;
 
   const ArchSpecPanel({
     super.key,
@@ -24,7 +26,6 @@ class ArchSpecPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // No SizeTransition — DraggableScrollableSheet owns sizing
     return Container(
       decoration: BoxDecoration(
         color: AppColors.archSurface,
@@ -53,15 +54,8 @@ class ArchSpecPanel extends StatelessWidget {
             indicatorColor: node.iconColor,
             indicatorSize: TabBarIndicatorSize.label,
             dividerColor: Colors.transparent,
-            labelStyle: GoogleFonts.spaceMono(
-              fontSize: 9,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w700,
-            ),
-            unselectedLabelStyle: GoogleFonts.spaceMono(
-              fontSize: 9,
-              letterSpacing: 1.2,
-            ),
+            labelStyle: AppTextStyles.monoLabelBold,
+            unselectedLabelStyle: AppTextStyles.monoLabel,
             tabs: const [
               Tab(text: 'OVERVIEW'),
               Tab(text: 'IMPL'),
@@ -73,7 +67,6 @@ class ArchSpecPanel extends StatelessWidget {
             child: TabBarView(
               controller: tabController,
               children: [
-                // Pass scrollController only to first tab — sheet drag is linked here
                 _OverviewTab(
                   node: node,
                   allNodes: allNodes,
@@ -123,14 +116,7 @@ class ArchSpecPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      node.name,
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(node.name, style: AppTextStyles.sectionHeader),
                     const SizedBox(height: 2),
                     Row(
                       children: [
@@ -151,8 +137,7 @@ class ArchSpecPanel extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           node.status.name.toUpperCase(),
-                          style: GoogleFonts.spaceMono(
-                            fontSize: 9,
+                          style: AppTextStyles.monoSmall.copyWith(
                             color: node.status.color,
                             letterSpacing: 1,
                           ),
@@ -172,10 +157,8 @@ class ArchSpecPanel extends StatelessWidget {
                           ),
                           child: Text(
                             node.type.label,
-                            style: GoogleFonts.spaceMono(
-                              fontSize: 8,
+                            style: AppTextStyles.monoTiny.copyWith(
                               color: node.iconColor,
-                              letterSpacing: 0.8,
                             ),
                           ),
                         ),
@@ -208,12 +191,10 @@ class ArchSpecPanel extends StatelessWidget {
   }
 }
 
-// ── Tab content widgets ───────────────────────────────────────────────────────
-
 class _OverviewTab extends StatelessWidget {
   final ServiceNode node;
   final List<ServiceNode> allNodes;
-  final ScrollController scrollController; // ← linked to sheet drag
+  final ScrollController scrollController;
 
   const _OverviewTab({
     required this.node,
@@ -224,30 +205,27 @@ class _OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      controller: scrollController, // ← KEY: links drag to scroll
+      controller: scrollController,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '"${node.overview}"',
-            style: GoogleFonts.spaceGrotesk(
-              fontSize: 12,
-              color: AppColors.archTextSub,
-              fontStyle: FontStyle.italic,
-              height: 1.6,
+          MarkdownBody(
+            // ✅ was italic Text
+            data: node.overview, // ✅ no quotes wrapping
+            styleSheet: MarkdownStyleSheet(
+              p: AppTextStyles.bodyMedium,
+              strong: AppTextStyles.bodyBold,
+              code: GoogleFonts.spaceMono(
+                fontSize: 11,
+                color: AppColors.nodeEdge,
+                backgroundColor: AppColors.archSurfaceDeep,
+              ),
             ),
           ),
           if (node.connectedTo.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(
-              'CONNECTS TO',
-              style: GoogleFonts.spaceMono(
-                fontSize: 9,
-                color: AppColors.archTextMuted,
-                letterSpacing: 1.5,
-              ),
-            ),
+            Text('CONNECTS TO', style: AppTextStyles.monoLabel),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -273,10 +251,9 @@ class _OverviewTab extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(
                         target.name,
-                        style: GoogleFonts.spaceGrotesk(
+                        style: AppTextStyles.nodeName.copyWith(
                           fontSize: 10,
                           color: target.iconColor,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -319,16 +296,7 @@ class _ImplTab extends StatelessWidget {
                       child: Icon(Icons.check, size: 9, color: node.iconColor),
                     ),
                     const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item,
-                        style: GoogleFonts.spaceGrotesk(
-                          fontSize: 12,
-                          color: Colors.white.withOpacity(0.85),
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
+                    Expanded(child: Text(item, style: AppTextStyles.bodyBold)),
                   ],
                 ),
               ),
@@ -366,13 +334,7 @@ class _EndpointsTab extends StatelessWidget {
                   children: [
                     Icon(Icons.link, color: node.iconColor, size: 12),
                     const SizedBox(width: 8),
-                    Text(
-                      ep,
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 11,
-                        color: AppColors.archTextSub,
-                      ),
-                    ),
+                    Text(ep, style: AppTextStyles.endpoint),
                   ],
                 ),
               ),
@@ -408,22 +370,24 @@ class _ScaleTab extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'SCALABILITY TIP',
-                  style: GoogleFonts.spaceMono(
-                    fontSize: 9,
+                  style: AppTextStyles.monoLabelBold.copyWith(
                     color: node.iconColor,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              node.scalabilityTip,
-              style: GoogleFonts.spaceGrotesk(
-                fontSize: 12,
-                color: AppColors.archTextSub,
-                height: 1.6,
+            MarkdownBody(
+              // ✅ was plain Text
+              data: node.scalabilityTip,
+              styleSheet: MarkdownStyleSheet(
+                p: AppTextStyles.bodyMedium,
+                strong: AppTextStyles.bodyBold,
+                code: GoogleFonts.spaceMono(
+                  fontSize: 11,
+                  color: AppColors.nodeEdge,
+                  backgroundColor: AppColors.archSurfaceDeep,
+                ),
               ),
             ),
           ],

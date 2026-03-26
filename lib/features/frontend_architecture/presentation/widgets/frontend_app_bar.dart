@@ -29,58 +29,32 @@ class FrontendAppBar extends StatelessWidget {
         child: Row(
           children: [
             GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.archBorder),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.arrow_back_ios_new,
-                  color: AppColors.archTextSub,
-                  size: 14,
-                ),
+              onTap: () => Navigator.pop(context), // or context.pop()
+              child: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.archTextSub,
+                size: 16,
               ),
             ),
             const SizedBox(width: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color.lerp(
-                          AppColors.nodeGreen,
-                          const Color(0xFF27AE60),
-                          pulseAnim.value,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.nodeGreen.withOpacity(
-                              0.4 + 0.4 * pulseAnim.value,
-                            ),
-                            blurRadius: 6,
-                          ),
-                        ],
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Frontend ',
+                        style: AppTextStyles.screenTitle,
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'UI LAYER ACTIVE',
-                      style: AppTextStyles.statusActive, // ✅
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'Frontend Architecture',
-                  style: AppTextStyles.screenTitle, // ✅
+                      TextSpan(
+                        text: 'Architecture',
+                        style: AppTextStyles.screenTitle.copyWith(
+                          color: AppColors.nodeEdge,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -3,7 +3,7 @@
 import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/theme/app_text_styles.dart';
-import 'package:archflow/features/backend_architecture/model/service_node.dart';
+import 'package:archflow/features/backend_architecture/models/service_node.dart';
 import 'package:flutter/material.dart';
 
 // ✅ google_fonts removed

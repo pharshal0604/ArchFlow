@@ -1,12 +1,12 @@
 // lib/features/frontend_architecture/presentation/frontend_architecture_screen.dart
 
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_dot_grid.dart';
 import 'package:archflow/features/frontend_architecture/models/frontend_node.dart';
 import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_app_bar.dart';
 import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_health_strip.dart';
 import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_line_painter.dart';
 import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_node_card.dart';
 import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_spec_panel.dart';
-import 'package:archflow/features/architecture/presentation/widget/arch_dot_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:archflow/core/constants/app_enums.dart';

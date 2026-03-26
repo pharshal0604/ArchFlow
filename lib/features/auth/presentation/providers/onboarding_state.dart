@@ -1,5 +1,5 @@
 import 'package:archflow/core/constants/app_enums.dart';
-import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen2.dart';
+import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen.dart';
 
 class OnboardingState {
   final int step;
@@ -79,7 +79,8 @@ class OnboardingState {
     return OnboardingState(
       step: step ?? this.step,
       returnStep: returnStep ?? this.returnStep,
-      isEditingFromReview: isEditingFromReview ?? this.isEditingFromReview, // ✅ ADD THIS
+      isEditingFromReview:
+          isEditingFromReview ?? this.isEditingFromReview, // ✅ ADD THIS
       educationLevel: educationLevel ?? this.educationLevel,
       csBackground: csBackground ?? this.csBackground,
       coreSubjects: coreSubjects ?? this.coreSubjects,

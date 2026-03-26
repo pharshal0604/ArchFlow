@@ -1,5 +1,5 @@
 import 'package:archflow/core/constants/app_enums.dart';
-import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen2.dart';
+import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'onboarding_state.dart';
 
@@ -105,6 +105,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
   }
 }
 
-final onboardingProvider = NotifierProvider<OnboardingNotifier, OnboardingState>(
-  OnboardingNotifier.new,
-);
+final onboardingProvider =
+    NotifierProvider<OnboardingNotifier, OnboardingState>(
+      OnboardingNotifier.new,
+    );

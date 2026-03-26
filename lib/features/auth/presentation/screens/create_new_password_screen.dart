@@ -1,6 +1,6 @@
 import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/utils/app_snackbar.dart';
-import 'package:archflow/features/auth/presentation/screens/login/login_screen.dart';
+import 'package:archflow/features/auth/presentation/screens/login_screen.dart';
 import 'package:archflow/features/auth/presentation/widgets/password_rule_item.dart';
 import 'package:archflow/shared/widgets/app_input_decoration.dart';
 import 'package:flutter/material.dart';
@@ -87,6 +87,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
+
         (_) => false,
       );
     } finally {

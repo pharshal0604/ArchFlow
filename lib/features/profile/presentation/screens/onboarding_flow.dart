@@ -1,12 +1,12 @@
 import 'package:archflow/features/auth/presentation/providers/onboarding_notifier.dart';
-import 'package:archflow/features/profile/presentation/screens/architecture_exposure_screen5.dart';
-import 'package:archflow/features/profile/presentation/screens/coding_comfort_screen7.dart';
-import 'package:archflow/features/profile/presentation/screens/database_knowledge_screen6.dart';
-import 'package:archflow/features/profile/presentation/screens/education_background_screen1.dart';
+import 'package:archflow/features/profile/presentation/screens/architecture_exposure_screen.dart';
+import 'package:archflow/features/profile/presentation/screens/coding_comfort_screen.dart';
+import 'package:archflow/features/profile/presentation/screens/database_knowledge_screen.dart';
+import 'package:archflow/features/profile/presentation/screens/education_background_screen.dart';
 import 'package:archflow/features/profile/presentation/screens/final_review_screen.dart';
-import 'package:archflow/features/profile/presentation/screens/primary_goal_screen3.dart';
-import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen2.dart';
-import 'package:archflow/features/profile/presentation/screens/tech_stack_knowledge_screen4.dart';
+import 'package:archflow/features/profile/presentation/screens/primary_goal_screen.dart';
+import 'package:archflow/features/profile/presentation/screens/skills_proficiency_screen.dart';
+import 'package:archflow/features/profile/presentation/screens/tech_stack_knowledge_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

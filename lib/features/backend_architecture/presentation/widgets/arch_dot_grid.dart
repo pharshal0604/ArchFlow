@@ -1,7 +1,7 @@
 // lib/features/backend_architecture/presentation/widgets/arch_dot_grid.dart
 
-import 'package:flutter/material.dart';
 import 'package:archflow/core/theme/app_color.dart';
+import 'package:flutter/material.dart';
 
 class ArchDotGrid extends StatelessWidget {
   const ArchDotGrid({super.key});

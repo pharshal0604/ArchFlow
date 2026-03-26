@@ -1,32 +1,29 @@
-// lib/features/database_architecture/presentation/database_architecture_screen.dart
-
-import 'package:archflow/core/constants/app_enums.dart';
-import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/architecture/presentation/widget/arch_dot_grid.dart';
-import 'package:archflow/features/database_architecture/models/database_node.dart';
-import 'package:archflow/features/database_architecture/presentation/widgets/db_app_bar.dart';
-import 'package:archflow/features/database_architecture/presentation/widgets/db_health_strip.dart';
-import 'package:archflow/features/database_architecture/presentation/widgets/db_line_painter.dart';
-import 'package:archflow/features/database_architecture/presentation/widgets/db_node_card.dart';
-import 'package:archflow/features/database_architecture/presentation/widgets/db_spec_panel.dart';
+import 'package:archflow/features/backend_architecture/models/service_node.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_app_bar.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_dot_grid.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_health_strip.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_line_painter.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_node_card.dart';
+import 'package:archflow/features/backend_architecture/presentation/widgets/arch_spec_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:archflow/core/constants/app_enums.dart';
+import 'package:archflow/core/theme/app_color.dart';
 
-class DatabaseArchitectureScreen extends StatefulWidget {
-  const DatabaseArchitectureScreen({super.key});
+class BackendArchitectureScreen extends StatefulWidget {
+  const BackendArchitectureScreen({super.key});
 
   @override
-  State<DatabaseArchitectureScreen> createState() =>
-      _DatabaseArchitectureScreenState();
+  State<BackendArchitectureScreen> createState() =>
+      _BackendArchitectureScreenState();
 }
 
-class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
+class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     with TickerProviderStateMixin {
-  DatabaseNode? _selected;
-  // ✅ FIX 1: removed _filterType
+  ServiceNode? _selected;
 
   final Map<String, GlobalKey> _cardKeys = {
-    for (final n in kDatabaseNodes) n.id: GlobalKey(),
+    for (final n in kArchNodes) n.id: GlobalKey(),
   };
   final GlobalKey _canvasKey = GlobalKey();
 
@@ -77,7 +74,7 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
     _tabController = TabController(length: 4, vsync: this);
 
     _cardEntryControllers = List.generate(
-      kDatabaseNodes.length,
+      kArchNodes.length,
       (_) => AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 480),
@@ -107,7 +104,7 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
     super.dispose();
   }
 
-  void _onCardTap(DatabaseNode node) {
+  void _onCardTap(ServiceNode node) {
     HapticFeedback.lightImpact();
     if (_selected?.id == node.id) {
       _closePanel();
@@ -128,14 +125,14 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
     });
   }
 
-  // ✅ FIX 2: removed visibleIds filter logic entirely
   List<(String, String)> get _activeConnections {
     if (_selected == null) return [];
     final result = <(String, String)>[];
     for (final to in _selected!.connectedTo) {
       result.add((_selected!.id, to));
     }
-    for (final node in kDatabaseNodes) {
+    for (final node in kArchNodes) {
+      // ✅ FIX 1: was kDatabaseNodes
       if (node.id != _selected!.id &&
           node.connectedTo.contains(_selected!.id)) {
         result.add((node.id, _selected!.id));
@@ -152,8 +149,6 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
     }
     return ids;
   }
-
-  // ✅ FIX 3: removed _filteredNodes getter
 
   Offset? _cardCenterInCanvas(String id) {
     try {
@@ -175,9 +170,10 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
   }
 
   int get _onlineCount =>
-      kDatabaseNodes.where((n) => n.status == NodeStatus.online).length;
+      kArchNodes.where((n) => n.status == NodeStatus.online).length;
+
   int get _degradedCount =>
-      kDatabaseNodes.where((n) => n.status == NodeStatus.degraded).length;
+      kArchNodes.where((n) => n.status == NodeStatus.degraded).length;
 
   @override
   Widget build(BuildContext context) {
@@ -186,13 +182,12 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
       body: SafeArea(
         child: Column(
           children: [
-            DbAppBar(
+            ArchAppBar(
               pulseAnim: _pulseController,
               onlineCount: _onlineCount,
               degradedCount: _degradedCount,
             ),
-            // ✅ FIX 4: removed ArchFilterChips widget
-            const DbHealthStrip(),
+            const ArchHealthStrip(),
             Expanded(
               child: Stack(
                 children: [
@@ -205,7 +200,8 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
                         _revealAnim,
                       ]),
                       builder: (_, _) => CustomPaint(
-                        painter: DbLinePainter(
+                        // ✅ FIX 2: was (_, _)
+                        painter: ArchLinePainter(
                           activeConnections: _activeConnections,
                           centerFn: _cardCenterInCanvas,
                           flowProgress: _flowController.value,
@@ -224,11 +220,11 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
                         maxChildSize: 0.85,
                         snap: true,
                         snapSizes: const [0.28, 0.42, 0.85],
-                        builder: (_, scrollController) => DbSpecPanel(
+                        builder: (_, scrollController) => ArchSpecPanel(
                           node: _selected!,
                           tabController: _tabController,
                           onClose: _closePanel,
-                          allNodes: kDatabaseNodes,
+                          allNodes: kArchNodes,
                           scrollController: scrollController,
                         ),
                       ),
@@ -243,8 +239,8 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
   }
 
   Widget _buildNodeGrid() {
-    // ✅ FIX 5: removed filtered + empty check, direct kDatabaseNodes
     return SingleChildScrollView(
+      // ✅ FIX 3: removed _filteredNodes + empty check
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -252,18 +248,19 @@ class _DatabaseArchitectureScreenState extends State<DatabaseArchitectureScreen>
           return Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: List.generate(kDatabaseNodes.length, (i) {
-              final node = kDatabaseNodes[i]; // ✅ FIX 6: direct index
+            children: List.generate(kArchNodes.length, (i) {
+              final node =
+                  kArchNodes[i]; // ✅ FIX 4: direct index, no filtered lookup
               final isSelected = _selected?.id == node.id;
               final isConnected = _connectedIds.contains(node.id);
               final dimmed = _selected != null && !isSelected && !isConnected;
               return ScaleTransition(
-                scale: _cardEntryAnims[i], // ✅ FIX 7: i directly, no idx
+                scale: _cardEntryAnims[i], // ✅ FIX 5: i directly, no idx lookup
                 child: FadeTransition(
                   opacity: _cardEntryAnims[i],
                   child: SizedBox(
                     width: cardWidth,
-                    child: DbNodeCard(
+                    child: ArchNodeCard(
                       key: _cardKeys[node.id],
                       node: node,
                       isSelected: isSelected,

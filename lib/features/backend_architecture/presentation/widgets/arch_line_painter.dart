@@ -1,6 +1,6 @@
 // lib/features/backend_architecture/presentation/widgets/arch_line_painter.dart
 
-import 'package:archflow/features/backend_architecture/model/service_node.dart';
+import 'package:archflow/features/backend_architecture/models/service_node.dart';
 import 'package:flutter/material.dart';
 
 class ArchLinePainter extends CustomPainter {

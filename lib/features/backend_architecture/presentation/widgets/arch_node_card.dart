@@ -1,7 +1,7 @@
 // lib/features/backend_architecture/presentation/widgets/arch_node_card.dart
 
 import 'package:archflow/core/constants/app_enums.dart';
-import 'package:archflow/features/backend_architecture/model/service_node.dart';
+import 'package:archflow/features/backend_architecture/models/service_node.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:archflow/core/theme/app_color.dart';
