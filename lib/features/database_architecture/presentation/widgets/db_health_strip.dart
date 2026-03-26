@@ -1,26 +1,28 @@
-// lib/features/backend_architecture/presentation/widgets/arch_health_strip.dart
+// lib/features/database_architecture/presentation/widgets/db_health_strip.dart
 
-import 'package:archflow/features/backend_architecture/model/service_node.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:archflow/core/theme/app_color.dart';
 import 'package:archflow/core/constants/app_enums.dart';
+import 'package:archflow/core/theme/app_color.dart';
+import 'package:archflow/core/theme/app_text_styles.dart';
+import 'package:archflow/features/database_architecture/models/database_node.dart';
+import 'package:flutter/material.dart';
 
-class ArchHealthStrip extends StatelessWidget {
-  const ArchHealthStrip({super.key});
+// ✅ google_fonts removed
+
+class DbHealthStrip extends StatelessWidget {
+  const DbHealthStrip({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final online = kArchNodes
+    final online = kDatabaseNodes
         .where((n) => n.status == NodeStatus.online)
         .length;
-    final degraded = kArchNodes
+    final degraded = kDatabaseNodes
         .where((n) => n.status == NodeStatus.degraded)
         .length;
-    final offline = kArchNodes
+    final offline = kDatabaseNodes
         .where((n) => n.status == NodeStatus.offline)
         .length;
-    final total = kArchNodes.length;
+    final total = kDatabaseNodes.length;
     final score = ((online / total) * 100).round();
 
     return Container(
@@ -31,15 +33,13 @@ class ArchHealthStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Health score
           RichText(
             text: TextSpan(
               children: [
                 TextSpan(
                   text: '$score%',
-                  style: GoogleFonts.spaceGrotesk(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                  style: AppTextStyles.healthScore.copyWith(
+                    // ✅
                     color: score >= 80
                         ? AppColors.nodeGreen
                         : score >= 50
@@ -49,17 +49,12 @@ class ArchHealthStrip extends StatelessWidget {
                 ),
                 TextSpan(
                   text: ' health',
-                  style: GoogleFonts.spaceMono(
-                    fontSize: 9,
-                    color: AppColors.archTextMuted,
-                    letterSpacing: 1,
-                  ),
+                  style: AppTextStyles.monoLabel, // ✅
                 ),
               ],
             ),
           ),
           const SizedBox(width: 16),
-          // Progress bar
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -74,7 +69,6 @@ class ArchHealthStrip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          // Individual counts
           _StatChip(count: online, label: 'UP', color: AppColors.nodeGreen),
           const SizedBox(width: 8),
           if (degraded > 0) ...[
@@ -88,15 +82,7 @@ class ArchHealthStrip extends StatelessWidget {
           if (offline > 0)
             _StatChip(count: offline, label: 'DOWN', color: AppColors.nodeRed),
           const SizedBox(width: 8),
-          // Total nodes
-          Text(
-            '$total NODES',
-            style: GoogleFonts.spaceMono(
-              fontSize: 9,
-              color: AppColors.archTextMuted,
-              letterSpacing: 1,
-            ),
-          ),
+          Text('$total NODES', style: AppTextStyles.monoLabel), // ✅
         ],
       ),
     );
@@ -124,11 +110,10 @@ class _StatChip extends StatelessWidget {
       ),
       child: Text(
         '$count $label',
-        style: GoogleFonts.spaceMono(
-          fontSize: 8,
+        style: AppTextStyles.monoSmall.copyWith(
+          // ✅
           color: color,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
         ),
       ),
     );

@@ -1,5 +1,5 @@
 import 'package:archflow/features/architecture/screens/architecture_selection_screen.dart';
-import 'package:archflow/features/architecture/screens/backend_architecture_screen.dart';
+import 'package:archflow/features/backend_architecture/presentation/backend_architecture_screen.dart';
 import 'package:archflow/features/auth/presentation/providers/auth_provider.dart';
 import 'package:archflow/features/auth/presentation/screens/login/login_screen.dart';
 import 'package:archflow/features/auth/presentation/screens/login/reset_password_screen.dart';

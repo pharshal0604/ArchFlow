@@ -1,13 +1,16 @@
 // lib/features/frontend_architecture/presentation/frontend_architecture_screen.dart
 
+import 'package:archflow/features/frontend_architecture/models/frontend_node.dart';
+import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_app_bar.dart';
+import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_health_strip.dart';
+import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_line_painter.dart';
+import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_node_card.dart';
+import 'package:archflow/features/frontend_architecture/presentation/widgets/frontend_spec_panel.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_dot_grid.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/features/frontend_architecture/models/frontend_node.dart';
-import 'widgets/frontend_app_bar.dart';
-import 'widgets/frontend_line_painter.dart';
-import 'widgets/frontend_node_card.dart';
-import 'widgets/frontend_spec_panel.dart';
 
 class FrontendArchitectureScreen extends StatefulWidget {
   const FrontendArchitectureScreen({super.key});
@@ -20,6 +23,12 @@ class FrontendArchitectureScreen extends StatefulWidget {
 class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
     with TickerProviderStateMixin {
   FrontendNode? _selected;
+  // ✅ FIX 1: removed _filterType
+
+  final Map<String, GlobalKey> _cardKeys = {
+    for (final n in kFrontendNodes) n.id: GlobalKey(),
+  };
+  final GlobalKey _canvasKey = GlobalKey();
 
   late AnimationController _pulseController;
   late AnimationController _flowController;
@@ -30,6 +39,8 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
   late Animation<double> _revealAnim;
   late Animation<double> _panelAnim;
   late List<Animation<double>> _cardEntryAnims;
+
+  late TabController _tabController;
 
   @override
   void initState() {
@@ -56,14 +67,15 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
 
     _panelController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 300),
     );
     _panelAnim = CurvedAnimation(
       parent: _panelController,
       curve: Curves.easeOutCubic,
     );
 
-    // Staggered card entrance
+    _tabController = TabController(length: 4, vsync: this);
+
     _cardEntryControllers = List.generate(
       kFrontendNodes.length,
       (_) => AnimationController(
@@ -76,7 +88,7 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
         .toList();
 
     for (int i = 0; i < _cardEntryControllers.length; i++) {
-      Future.delayed(Duration(milliseconds: 90 * i), () {
+      Future.delayed(Duration(milliseconds: 80 * i), () {
         if (mounted) _cardEntryControllers[i].forward();
       });
     }
@@ -88,19 +100,22 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
     _flowController.dispose();
     _revealController.dispose();
     _panelController.dispose();
+    _tabController.dispose();
     for (final c in _cardEntryControllers) {
       c.dispose();
     }
     super.dispose();
   }
 
-  // ── Selection logic ──────────────────────────────────────────────────────────
-
   void _onCardTap(FrontendNode node) {
+    HapticFeedback.lightImpact();
     if (_selected?.id == node.id) {
       _closePanel();
     } else {
-      setState(() => _selected = node);
+      setState(() {
+        _selected = node;
+        _tabController.index = 0;
+      });
       _revealController.forward(from: 0);
       _panelController.forward(from: 0);
     }
@@ -113,12 +128,10 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
     });
   }
 
-  // ── Active connections for selected node ─────────────────────────────────────
-
+  // ✅ FIX 2: removed visibleIds filter logic entirely
   List<(String, String)> get _activeConnections {
     if (_selected == null) return [];
     final result = <(String, String)>[];
-
     for (final to in _selected!.connectedTo) {
       result.add((_selected!.id, to));
     }
@@ -140,7 +153,31 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
     return ids;
   }
 
-  // ── Build ────────────────────────────────────────────────────────────────────
+  // ✅ FIX 3: removed _filteredNodes getter
+
+  Offset? _cardCenterInCanvas(String id) {
+    try {
+      final cardCtx = _cardKeys[id]?.currentContext;
+      final canvasCtx = _canvasKey.currentContext;
+      if (cardCtx == null || canvasCtx == null) return null;
+      if (!cardCtx.mounted || !canvasCtx.mounted) return null;
+      final cardBox = cardCtx.findRenderObject() as RenderBox?;
+      final canvasBox = canvasCtx.findRenderObject() as RenderBox?;
+      if (cardBox == null || canvasBox == null) return null;
+      if (!cardBox.hasSize || !canvasBox.hasSize) return null;
+      final globalCenter = cardBox.localToGlobal(
+        Offset(cardBox.size.width / 2, cardBox.size.height / 2),
+      );
+      return canvasBox.globalToLocal(globalCenter);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  int get _onlineCount =>
+      kFrontendNodes.where((n) => n.status == NodeStatus.online).length;
+  int get _degradedCount =>
+      kFrontendNodes.where((n) => n.status == NodeStatus.degraded).length;
 
   @override
   Widget build(BuildContext context) {
@@ -149,45 +186,52 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
       body: SafeArea(
         child: Column(
           children: [
-            FrontendAppBar(pulseAnim: _pulseController),
+            FrontendAppBar(
+              pulseAnim: _pulseController,
+              onlineCount: _onlineCount,
+              degradedCount: _degradedCount,
+            ),
+            // ✅ FIX 4: removed ArchFilterChips widget
+            const FrontendHealthStrip(),
             Expanded(
               child: Stack(
                 children: [
-                  // 1. Dot grid background
                   const Positioned.fill(child: ArchDotGrid()),
-
-                  // 2. Topology canvas — no GlobalKey, positions from model
                   Positioned.fill(
+                    key: _canvasKey,
                     child: AnimatedBuilder(
                       animation: Listenable.merge([
                         _flowController,
                         _revealAnim,
                       ]),
                       builder: (_, _) => CustomPaint(
+                        // ✅ FIX 5: was (_, _)
                         painter: FrontendLinePainter(
-                          nodes: kFrontendNodes,
                           activeConnections: _activeConnections,
-                          selectedId: _selected?.id,
+                          centerFn: _cardCenterInCanvas,
                           flowProgress: _flowController.value,
                           revealProgress: _revealAnim.value,
                         ),
                       ),
                     ),
                   ),
-
-                  // 3. Node topology — horizontal scroll, fixed canvas size
-                  _buildTopologyCanvas(),
-
-                  // 4. Spec panel — slides up on tap
+                  _buildNodeGrid(),
                   if (_selected != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: FrontendSpecPanel(
-                        node: _selected!,
-                        sizeAnim: _panelAnim,
-                        onClose: _closePanel,
+                    FadeTransition(
+                      opacity: _panelAnim,
+                      child: DraggableScrollableSheet(
+                        initialChildSize: 0.42,
+                        minChildSize: 0.28,
+                        maxChildSize: 0.85,
+                        snap: true,
+                        snapSizes: const [0.28, 0.42, 0.85],
+                        builder: (_, scrollController) => FrontendSpecPanel(
+                          node: _selected!,
+                          tabController: _tabController,
+                          onClose: _closePanel,
+                          allNodes: kFrontendNodes,
+                          scrollController: scrollController,
+                        ),
                       ),
                     ),
                 ],
@@ -199,42 +243,41 @@ class _FrontendArchitectureScreenState extends State<FrontendArchitectureScreen>
     );
   }
 
-  // ── Topology canvas ──────────────────────────────────────────────────────────
-
-  Widget _buildTopologyCanvas() {
+  Widget _buildNodeGrid() {
+    // ✅ FIX 6: removed filtered + empty check, direct kFrontendNodes
     return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: kFrontendCanvasWidth,
-        height: kFrontendCanvasHeight,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: List.generate(kFrontendNodes.length, (i) {
-            final node = kFrontendNodes[i];
-            final isSelected = _selected?.id == node.id;
-            final isConnected = _connectedIds.contains(node.id);
-            final dimmed = _selected != null && !isSelected && !isConnected;
-
-            return Positioned(
-              left: node.canvasX,
-              top: node.canvasY,
-              child: ScaleTransition(
-                scale: _cardEntryAnims[i],
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cardWidth = (constraints.maxWidth - 12) / 2;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: List.generate(kFrontendNodes.length, (i) {
+              final node = kFrontendNodes[i]; // ✅ FIX 7: direct index
+              final isSelected = _selected?.id == node.id;
+              final isConnected = _connectedIds.contains(node.id);
+              final dimmed = _selected != null && !isSelected && !isConnected;
+              return ScaleTransition(
+                scale: _cardEntryAnims[i], // ✅ FIX 8: i directly, no idx
                 child: FadeTransition(
                   opacity: _cardEntryAnims[i],
-                  child: FrontendNodeCard(
-                    node: node,
-                    isSelected: isSelected,
-                    isConnected: isConnected,
-                    dimmed: dimmed,
-                    onTap: () => _onCardTap(node),
+                  child: SizedBox(
+                    width: cardWidth,
+                    child: FrontendNodeCard(
+                      key: _cardKeys[node.id],
+                      node: node,
+                      isSelected: isSelected,
+                      isConnected: isConnected,
+                      dimmed: dimmed,
+                      onTap: () => _onCardTap(node),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
-        ),
+              );
+            }),
+          );
+        },
       ),
     );
   }

@@ -1004,16 +1004,10 @@ extension NodeTypeExtension on NodeType {
 }
 
 extension NodeStatusExtension on NodeStatus {
-  Color get color {
-    switch (this) {
-      case NodeStatus.online:
-        return AppColors.nodeGreen;
-      case NodeStatus.offline:
-        return AppColors.nodeRed;
-      case NodeStatus.degraded:
-        return AppColors.nodeAmber;
-      case NodeStatus.syncing:
-        return AppColors.nodeAmber;
-    }
-  }
+  Color get color => switch (this) {
+    NodeStatus.online => AppColors.nodeGreen,
+    NodeStatus.degraded => AppColors.nodeAmber,
+    NodeStatus.offline => AppColors.nodeRed,
+    NodeStatus.syncing => AppColors.nodeAmber,
+  };
 }

@@ -1,11 +1,11 @@
 // lib/features/backend_architecture/presentation/widgets/arch_node_card.dart
 
+import 'package:archflow/core/constants/app_enum_extensions.dart';
 import 'package:archflow/core/constants/app_enums.dart';
+import 'package:archflow/core/theme/app_color.dart';
+import 'package:archflow/core/theme/app_text_styles.dart';
 import 'package:archflow/features/backend_architecture/model/service_node.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:archflow/core/theme/app_color.dart';
-import 'package:archflow/core/constants/app_enum_extensions.dart';
 
 class ArchNodeCard extends StatelessWidget {
   final ServiceNode node;
@@ -60,7 +60,6 @@ class ArchNodeCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  // Icon container
                   Container(
                     width: 34,
                     height: 34,
@@ -74,7 +73,6 @@ class ArchNodeCard extends StatelessWidget {
                     child: Icon(node.icon, color: node.iconColor, size: 16),
                   ),
                   const Spacer(),
-                  // Type badge
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -87,10 +85,9 @@ class ArchNodeCard extends StatelessWidget {
                     ),
                     child: Text(
                       node.type.label,
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 7,
+                      style: AppTextStyles.monoTiny.copyWith(
+                        // ✅
                         color: AppColors.archTextMuted,
-                        letterSpacing: 0.8,
                       ),
                     ),
                   ),
@@ -99,11 +96,7 @@ class ArchNodeCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 node.name,
-                style: GoogleFonts.spaceGrotesk(
-                  fontSize: 13,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.nodeName, // ✅
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -114,14 +107,12 @@ class ArchNodeCard extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     node.status.name.toUpperCase(),
-                    style: GoogleFonts.spaceMono(
-                      fontSize: 8,
+                    style: AppTextStyles.monoStatus.copyWith(
+                      // ✅
                       color: node.status.color,
-                      letterSpacing: 0.8,
                     ),
                   ),
                   const Spacer(),
-                  // ── Uptime badge (replaces connection count) ──────────
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 5,
@@ -135,13 +126,12 @@ class ArchNodeCard extends StatelessWidget {
                     ),
                     child: Text(
                       node.uptime,
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 7,
+                      style: AppTextStyles.monoTiny.copyWith(
+                        // ✅
                         color: node.status == NodeStatus.degraded
                             ? AppColors.nodeAmber
                             : AppColors.nodeGreen,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
                       ),
                     ),
                   ),
@@ -154,8 +144,6 @@ class ArchNodeCard extends StatelessWidget {
     );
   }
 }
-
-// ─── Status Dot ───────────────────────────────────────────────────────────────
 
 class ArchStatusDot extends StatefulWidget {
   final NodeStatus status;
@@ -178,7 +166,6 @@ class _ArchStatusDotState extends State<ArchStatusDot>
       duration: const Duration(milliseconds: 900),
     );
     _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut);
-
     if (widget.status == NodeStatus.degraded ||
         widget.status == NodeStatus.syncing) {
       _ctrl.repeat(reverse: true);
@@ -197,7 +184,6 @@ class _ArchStatusDotState extends State<ArchStatusDot>
     return AnimatedBuilder(
       animation: _anim,
       builder: (_, _) => Container(
-        // ← FIXED: __ not _
         width: 6,
         height: 6,
         decoration: BoxDecoration(

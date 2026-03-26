@@ -99,7 +99,7 @@ class DashboardScreen extends StatelessWidget {
                     title: 'Existing Projects',
                     subtitle: '12 Active',
                     // ✅ GoRouter: push project list
-                    onTap: () => context.push(AppRoutes.project),
+                    onTap: () => context.push(AppRoutes.architecture),
                   ),
                 ),
                 const SizedBox(width: 14),

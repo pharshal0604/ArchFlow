@@ -13,17 +13,11 @@ class DatabaseNode {
   final Color iconColor;
   final Color iconBg;
   final List<String> connectedTo;
-  final double canvasX;
-  final double canvasY;
   final String overview;
   final List<String> internals;
   final List<String> endpoints;
   final String optimizationTip;
-
-  static const double kW = 164.0;
-  static const double kH = 100.0;
-
-  Offset get center => Offset(canvasX + kW / 2, canvasY + kH / 2);
+  final String uptime;
 
   const DatabaseNode({
     required this.id,
@@ -34,55 +28,45 @@ class DatabaseNode {
     required this.iconColor,
     required this.iconBg,
     required this.connectedTo,
-    required this.canvasX,
-    required this.canvasY,
     required this.overview,
     required this.internals,
     required this.endpoints,
     required this.optimizationTip,
+    required this.uptime,
   });
 }
 
-// ─── Canvas constants ─────────────────────────────────────────────────────────
-
-const double kDbCanvasWidth = 740.0;
-const double kDbCanvasHeight = 280.0;
-
-// ─── Static data ──────────────────────────────────────────────────────────────
-
 const List<DatabaseNode> kDatabaseNodes = [
   DatabaseNode(
-    id: 'in_memory',
+    id: 'inmemory',
     name: 'In-Memory Cache',
     type: NodeType.hotData,
-    status: NodeStatus.syncing,
+    status: NodeStatus.online,
     icon: Icons.bolt,
     iconColor: AppColors.nodeAmber,
     iconBg: AppColors.nodeAmberBg,
-    connectedTo: ['primary_sql'],
-    canvasX: 24,
-    canvasY: 78,
-    overview: 'Redis layer database load ko 80% tak kam karti hai.',
+    connectedTo: ['primarysql'],
+    overview:
+        'Redis layer that reduces database load by up to 80% for frequently accessed read patterns.',
     internals: [
       'Write-through caching strategy',
-      'TTL based data eviction',
-      'Pub/Sub for real-time invalidation',
+      'TTL based data eviction per key',
+      'PubSub for real-time cache invalidation',
     ],
-    endpoints: ['REDIS_PORT:6379', '/api/cache/health'],
+    endpoints: ['/REDIS:PORT:6379', '/api/cache/health'],
     optimizationTip:
-        "Hamesha keys ko namespace karein (e.g. 'user:profile:123') tagging ke liye.",
+        'Always namespace keys (e.g. user:profile:123) for easier tagging and bulk invalidation.',
+    uptime: '99.8%',
   ),
   DatabaseNode(
-    id: 'primary_sql',
+    id: 'primarysql',
     name: 'Primary SQL Engine',
     type: NodeType.relational,
-    status: NodeStatus.syncing,
+    status: NodeStatus.online,
     icon: Icons.table_chart_outlined,
     iconColor: AppColors.nodeEdge,
     iconBg: AppColors.nodeEdgeBg,
-    connectedTo: ['read_replica', 'search_vector'],
-    canvasX: 216,
-    canvasY: 136,
+    connectedTo: ['readreplica', 'searchvector'],
     overview:
         'PostgreSQL primary node handling all write operations with ACID guarantees and WAL-based replication.',
     internals: [
@@ -93,40 +77,38 @@ const List<DatabaseNode> kDatabaseNodes = [
     endpoints: ['/db/query', '/db/migrate', '/db/healthz'],
     optimizationTip:
         'Use PgBouncer in transaction mode to cap connection overhead under high concurrency.',
+    uptime: '99.5%',
   ),
   DatabaseNode(
-    id: 'read_replica',
+    id: 'readreplica',
     name: 'Read Replica Set',
     type: NodeType.relational,
-    status: NodeStatus.syncing,
+    status: NodeStatus.online,
     icon: Icons.copy_all_outlined,
     iconColor: AppColors.nodePurple,
     iconBg: AppColors.nodePurpleBg,
-    connectedTo: ['cold_storage'],
-    canvasX: 400,
-    canvasY: 60,
+    connectedTo: ['coldstorage'],
     overview:
-        'Horizontal read scaling via streaming replicas. Offloads analytics and reporting queries from primary.',
+        'Horizontal read scaling via streaming replicas. Offloads analytics and reporting from primary.',
     internals: [
-      'Async streaming replication (lag < 50ms)',
+      'Async streaming replication lag <50ms',
       'Read-only connection pool routing',
       'Replica lag monitoring via pg_stat_replication',
     ],
     endpoints: ['/replica/query', '/replica/lag', '/replica/status'],
     optimizationTip:
         'Route long-running analytical queries exclusively to replicas to avoid primary I/O contention.',
+    uptime: '99.2%',
   ),
   DatabaseNode(
-    id: 'search_vector',
-    name: 'Search & Vector',
+    id: 'searchvector',
+    name: 'Search Vector',
     type: NodeType.dbIndex,
-    status: NodeStatus.syncing,
+    status: NodeStatus.degraded,
     icon: Icons.search,
     iconColor: AppColors.nodeTeal,
     iconBg: AppColors.nodeTealBg,
     connectedTo: [],
-    canvasX: 400,
-    canvasY: 190,
     overview:
         'Unified full-text search and vector similarity layer backed by pgvector and Elasticsearch.',
     internals: [
@@ -137,18 +119,17 @@ const List<DatabaseNode> kDatabaseNodes = [
     endpoints: ['/search/query', '/search/index', '/search/vector'],
     optimizationTip:
         'Set ef_construction=128 for HNSW index to balance build time and recall accuracy.',
+    uptime: '94.1%',
   ),
   DatabaseNode(
-    id: 'cold_storage',
+    id: 'coldstorage',
     name: 'Cold Storage',
     type: NodeType.coldStorage,
-    status: NodeStatus.syncing,
+    status: NodeStatus.online,
     icon: Icons.history,
     iconColor: AppColors.nodeGreen,
     iconBg: AppColors.nodeGreenBg,
     connectedTo: [],
-    canvasX: 580,
-    canvasY: 118,
     overview:
         'Object storage archive for historical data, audit logs, and point-in-time snapshots.',
     internals: [
@@ -159,24 +140,16 @@ const List<DatabaseNode> kDatabaseNodes = [
     endpoints: ['/archive/store', '/archive/fetch', '/archive/purge'],
     optimizationTip:
         'Partition archived data by year/month prefix to enable efficient range scans on S3.',
+    uptime: '99.9%',
   ),
 ];
 
-// ─── Connection map ───────────────────────────────────────────────────────────
-
 const Map<String, Color> kDbConnectionColors = {
-  'in_memory-primary_sql': AppColors.nodeAmber,
-  'primary_sql-read_replica': AppColors.nodeEdge,
-  'primary_sql-search_vector': AppColors.nodeTeal,
-  'read_replica-cold_storage': AppColors.nodePurple,
+  'inmemory-primarysql': AppColors.nodeAmber,
+  'primarysql-readreplica': AppColors.nodeEdge,
+  'primarysql-searchvector': AppColors.nodeTeal,
+  'readreplica-coldstorage': AppColors.nodePurple,
 };
-
-const List<(String, String)> kDbAllConnections = [
-  ('in_memory', 'primary_sql'),
-  ('primary_sql', 'read_replica'),
-  ('primary_sql', 'search_vector'),
-  ('read_replica', 'cold_storage'),
-];
 
 Color dbConnectionColor(String a, String b) =>
     kDbConnectionColors['$a-$b'] ??

@@ -1,13 +1,22 @@
 // lib/features/database_architecture/presentation/widgets/db_app_bar.dart
 
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:archflow/core/theme/app_color.dart';
+import 'package:archflow/core/theme/app_text_styles.dart';
+import 'package:flutter/material.dart';
+
+// ✅ google_fonts removed — no longer needed
 
 class DbAppBar extends StatelessWidget {
   final Animation<double> pulseAnim;
+  final int onlineCount;
+  final int degradedCount;
 
-  const DbAppBar({super.key, required this.pulseAnim});
+  const DbAppBar({
+    super.key,
+    required this.pulseAnim,
+    required this.onlineCount,
+    required this.degradedCount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +31,6 @@ class DbAppBar extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Back button
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Container(
@@ -40,7 +48,6 @@ class DbAppBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-            // Title section
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -68,13 +75,8 @@ class DbAppBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'DATA INTEGRITY: ONLINE',
-                      style: GoogleFonts.spaceMono(
-                        fontSize: 10,
-                        color: AppColors.nodeGreen,
-                        letterSpacing: 1.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      'DATA INTEGRITY ONLINE',
+                      style: AppTextStyles.statusActive,
                     ),
                   ],
                 ),
@@ -84,20 +86,12 @@ class DbAppBar extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: 'Database Cluster ',
-                        style: GoogleFonts.spaceGrotesk(
-                          fontSize: 20,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
-                        ),
+                        style: AppTextStyles.screenTitle,
                       ),
                       TextSpan(
                         text: 'Mesh',
-                        style: GoogleFonts.spaceGrotesk(
-                          fontSize: 20,
+                        style: AppTextStyles.screenTitle.copyWith(
                           color: AppColors.nodeTeal,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
                         ),
                       ),
                     ],
@@ -106,26 +100,22 @@ class DbAppBar extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            // Two-stat block: IOPS + STATUS separated by divider
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                _StatBlock(
-                  label: 'IOPS',
-                  value: '12.5k',
-                  valueColor: AppColors.nodeEdge,
+                _StatBadge(
+                  count: onlineCount,
+                  label: 'ONLINE',
+                  color: AppColors.nodeGreen,
                 ),
-                Container(
-                  width: 1,
-                  height: 32,
-                  margin: const EdgeInsets.symmetric(horizontal: 14),
-                  color: AppColors.archBorder,
-                ),
-                _StatBlock(
-                  label: 'STATUS',
-                  value: 'HEALTHY',
-                  valueColor: AppColors.nodeGreen,
-                ),
+                if (degradedCount > 0) ...[
+                  const SizedBox(height: 4),
+                  _StatBadge(
+                    count: degradedCount,
+                    label: 'DEGRADED',
+                    color: AppColors.nodeAmber,
+                  ),
+                ],
               ],
             ),
           ],
@@ -135,38 +125,29 @@ class DbAppBar extends StatelessWidget {
   }
 }
 
-class _StatBlock extends StatelessWidget {
+class _StatBadge extends StatelessWidget {
+  final int count;
   final String label;
-  final String value;
-  final Color valueColor;
-
-  const _StatBlock({
+  final Color color;
+  const _StatBadge({
+    required this.count,
     required this.label,
-    required this.value,
-    required this.valueColor,
+    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Row(
       children: [
-        Text(
-          label,
-          style: GoogleFonts.spaceMono(
-            fontSize: 9,
-            color: AppColors.archTextMuted,
-            letterSpacing: 1.5,
-          ),
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(width: 5),
         Text(
-          value,
-          style: GoogleFonts.spaceGrotesk(
-            fontSize: 20,
-            color: valueColor,
-            fontWeight: FontWeight.w700,
-          ),
+          '$count $label',
+          style: AppTextStyles.monoSmall.copyWith(color: color),
         ),
       ],
     );

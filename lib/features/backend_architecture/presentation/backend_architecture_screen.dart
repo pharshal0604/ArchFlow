@@ -1,17 +1,16 @@
 // lib/features/backend_architecture/presentation/backend_architecture_screen.dart
+
 import 'package:archflow/features/backend_architecture/model/service_node.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_app_bar.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_dot_grid.dart';
-import 'package:archflow/features/architecture/presentation/widget/arch_filter_chips.dart';
-import 'package:archflow/features/architecture/presentation/widget/arch_health_strip.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_line_painter.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_node_card.dart';
 import 'package:archflow/features/architecture/presentation/widget/arch_spec_panel.dart';
+import 'package:archflow/features/backend_architecture/presentation/widget/arch_health_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:archflow/core/constants/app_enums.dart';
 import 'package:archflow/core/theme/app_color.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class BackendArchitectureScreen extends StatefulWidget {
   const BackendArchitectureScreen({super.key});
@@ -24,7 +23,6 @@ class BackendArchitectureScreen extends StatefulWidget {
 class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     with TickerProviderStateMixin {
   ServiceNode? _selected;
-  NodeType? _filterType;
 
   final Map<String, GlobalKey> _cardKeys = {
     for (final n in kArchNodes) n.id: GlobalKey(),
@@ -108,8 +106,6 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     super.dispose();
   }
 
-  // ── Selection ─────────────────────────────────────────────────────────────
-
   void _onCardTap(ServiceNode node) {
     HapticFeedback.lightImpact();
     if (_selected?.id == node.id) {
@@ -131,22 +127,16 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     });
   }
 
-  // ── Active connections ────────────────────────────────────────────────────
-
   List<(String, String)> get _activeConnections {
     if (_selected == null) return [];
-
-    final visibleIds = _filteredNodes.map((n) => n.id).toSet();
-    if (!visibleIds.contains(_selected!.id)) return [];
-
     final result = <(String, String)>[];
     for (final to in _selected!.connectedTo) {
-      if (visibleIds.contains(to)) result.add((_selected!.id, to));
+      result.add((_selected!.id, to));
     }
     for (final node in kArchNodes) {
+      // ✅ FIX 1: was kDatabaseNodes
       if (node.id != _selected!.id &&
-          node.connectedTo.contains(_selected!.id) &&
-          visibleIds.contains(node.id)) {
+          node.connectedTo.contains(_selected!.id)) {
         result.add((node.id, _selected!.id));
       }
     }
@@ -162,24 +152,16 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     return ids;
   }
 
-  List<ServiceNode> get _filteredNodes => _filterType == null
-      ? kArchNodes
-      : kArchNodes.where((n) => n.type == _filterType).toList();
-
-  // ── Canvas coordinate helper ──────────────────────────────────────────────
-
   Offset? _cardCenterInCanvas(String id) {
     try {
       final cardCtx = _cardKeys[id]?.currentContext;
       final canvasCtx = _canvasKey.currentContext;
       if (cardCtx == null || canvasCtx == null) return null;
       if (!cardCtx.mounted || !canvasCtx.mounted) return null;
-
       final cardBox = cardCtx.findRenderObject() as RenderBox?;
       final canvasBox = canvasCtx.findRenderObject() as RenderBox?;
       if (cardBox == null || canvasBox == null) return null;
       if (!cardBox.hasSize || !canvasBox.hasSize) return null;
-
       final globalCenter = cardBox.localToGlobal(
         Offset(cardBox.size.width / 2, cardBox.size.height / 2),
       );
@@ -189,15 +171,11 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     }
   }
 
-  // ── Stats ─────────────────────────────────────────────────────────────────
-
   int get _onlineCount =>
       kArchNodes.where((n) => n.status == NodeStatus.online).length;
 
   int get _degradedCount =>
       kArchNodes.where((n) => n.status == NodeStatus.degraded).length;
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -211,25 +189,11 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
               onlineCount: _onlineCount,
               degradedCount: _degradedCount,
             ),
-            ArchFilterChips(
-              selected: _filterType,
-              onChanged: (type) {
-                setState(() => _filterType = type);
-                if (_selected != null &&
-                    type != null &&
-                    _selected!.type != type) {
-                  _closePanel();
-                }
-              },
-            ),
             const ArchHealthStrip(),
             Expanded(
               child: Stack(
                 children: [
-                  // 1. Dot grid
                   const Positioned.fill(child: ArchDotGrid()),
-
-                  // 2. Connection lines
                   Positioned.fill(
                     key: _canvasKey,
                     child: AnimatedBuilder(
@@ -238,7 +202,7 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
                         _revealAnim,
                       ]),
                       builder: (_, _) => CustomPaint(
-                        // ← FIXED: __ not _
+                        // ✅ FIX 2: was (_, _)
                         painter: ArchLinePainter(
                           activeConnections: _activeConnections,
                           centerFn: _cardCenterInCanvas,
@@ -248,11 +212,7 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
                       ),
                     ),
                   ),
-
-                  // 3. Node grid
                   _buildNodeGrid(),
-
-                  // 4. Draggable spec panel
                   if (_selected != null)
                     FadeTransition(
                       opacity: _panelAnim,
@@ -267,7 +227,7 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
                           tabController: _tabController,
                           onClose: _closePanel,
                           allNodes: kArchNodes,
-                          scrollController: scrollController, // ← NEW
+                          scrollController: scrollController,
                         ),
                       ),
                     ),
@@ -280,35 +240,9 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
     );
   }
 
-  // ── Node grid ─────────────────────────────────────────────────────────────
-
   Widget _buildNodeGrid() {
-    final filtered = _filteredNodes;
-
-    if (filtered.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.filter_list_off,
-              color: AppColors.archTextMuted,
-              size: 40,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'No nodes match this filter',
-              style: GoogleFonts.spaceGrotesk(
-                fontSize: 13,
-                color: AppColors.archTextMuted,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return SingleChildScrollView(
+      // ✅ FIX 3: removed _filteredNodes + empty check
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -316,17 +250,16 @@ class _BackendArchitectureScreenState extends State<BackendArchitectureScreen>
           return Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: List.generate(filtered.length, (i) {
-              final node = filtered[i];
-              final idx = kArchNodes.indexWhere((n) => n.id == node.id);
+            children: List.generate(kArchNodes.length, (i) {
+              final node =
+                  kArchNodes[i]; // ✅ FIX 4: direct index, no filtered lookup
               final isSelected = _selected?.id == node.id;
               final isConnected = _connectedIds.contains(node.id);
               final dimmed = _selected != null && !isSelected && !isConnected;
-
               return ScaleTransition(
-                scale: _cardEntryAnims[idx],
+                scale: _cardEntryAnims[i], // ✅ FIX 5: i directly, no idx lookup
                 child: FadeTransition(
-                  opacity: _cardEntryAnims[idx],
+                  opacity: _cardEntryAnims[i],
                   child: SizedBox(
                     width: cardWidth,
                     child: ArchNodeCard(
